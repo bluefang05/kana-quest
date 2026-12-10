@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Kana Quest — Hiragana Dojo</title>
+  <title>Kana Quest — Dojo de Hiragana, Katakana y Kanji</title>
+  <meta name="description" content="Kana Quest: aprende hiragana, katakana y kanji jugando · Learn hiragana, katakana and kanji by playing (ES/EN)." />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Tone.js para efectos de sonido procedimentales sin archivos externos -->
@@ -145,10 +146,16 @@
         </button>
 
         <!-- Botón Descargar versión offline -->
-        <button id="download-app-btn" aria-label="Descargar juego HTML" title="Descargar juego completo en HTML" class="p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/70 dark:hover:bg-emerald-900/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60 transition flex items-center gap-1.5 text-xs font-bold">
+        <button id="download-app-btn" aria-label="Descargar juego HTML" title="Descargar juego completo en HTML" class="p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/70 dark:hover:bg-emerald-900/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60 transition hidden sm:flex items-center gap-1.5 text-xs font-bold">
           <span class="text-sm sm:text-base leading-none">📥</span>
           <span class="hidden md:inline">Descargar</span>
         </button>
+
+        <!-- Selector de idioma ES / EN -->
+        <div id="lang-switch" role="group" aria-label="Idioma / Language" class="flex items-center rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800/90 border border-transparent dark:border-slate-700/70 text-[11px] font-extrabold">
+          <button type="button" data-lang="es" lang="es" title="Español" aria-label="Español" class="lang-btn px-2 py-2.5 sm:px-2.5 transition">ES</button>
+          <button type="button" data-lang="en" lang="en" title="English" aria-label="English" class="lang-btn px-2 py-2.5 sm:px-2.5 transition">EN</button>
+        </div>
 
         <!-- Botón Tema Oscuro / Claro -->
         <button id="toggle-theme-btn" aria-label="Alternar tema oscuro y claro" title="Alternar tema oscuro/claro" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/90 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-transparent dark:border-slate-700/70 transition">
@@ -1564,6 +1571,3036 @@
       }
     ];
 
+    /**
+     * BANCO DE KATAKANA (46 CARACTERES BÁSICOS) — datos bilingües ES/EN
+     * Campos con sufijo "En" = versión en inglés.
+     */
+    const KATAKANA_BANK = [
+      {
+        "kana": "ア",
+        "romaji": "a",
+        "group": "vowels_k_s",
+        "tricky": false,
+        "similar": [
+          "マ",
+          "ヤ",
+          "ヌ",
+          "フ",
+          "ク",
+          "ナ",
+          "タ"
+        ],
+        "mnemonic": "Un hacha (\"axe\" en inglés) apoyada en un tronco: la \"A\" de axe.",
+        "mnemonicEn": "An axe leaning on a log: \"a\" for \"axe\".",
+        "examples": [
+          {
+            "word": "アイス",
+            "romaji": "aisu",
+            "meaning": "Helado",
+            "meaningEn": "Ice cream",
+            "icon": "🍦"
+          },
+          {
+            "word": "アメリカ",
+            "romaji": "amerika",
+            "meaning": "Estados Unidos",
+            "meaningEn": "United States",
+            "icon": "🇺🇸"
+          },
+          {
+            "word": "アニメ",
+            "romaji": "anime",
+            "meaning": "Anime",
+            "meaningEn": "Anime",
+            "icon": "📺"
+          },
+          {
+            "word": "アルバイト",
+            "romaji": "arubaito",
+            "meaning": "Trabajo de medio tiempo",
+            "meaningEn": "Part-time job",
+            "icon": "💼"
+          },
+          {
+            "word": "アパート",
+            "romaji": "apaato",
+            "meaning": "Apartamento",
+            "meaningEn": "Apartment",
+            "icon": "🏢"
+          }
+        ]
+      },
+      {
+        "kana": "イ",
+        "romaji": "i",
+        "group": "vowels_k_s",
+        "tricky": false,
+        "similar": [
+          "ヤ",
+          "ソ",
+          "ン",
+          "ツ",
+          "シ",
+          "チ",
+          "ケ"
+        ],
+        "mnemonic": "Un palo largo y otro corto inclinado, como dos \"i\" apoyadas (\"iglú\").",
+        "mnemonicEn": "A long stick and a short slanted one, like two leaning \"i\"s.",
+        "examples": [
+          {
+            "word": "インク",
+            "romaji": "inku",
+            "meaning": "Tinta",
+            "meaningEn": "Ink",
+            "icon": "🖋️"
+          },
+          {
+            "word": "インターネット",
+            "romaji": "intaanetto",
+            "meaning": "Internet",
+            "meaningEn": "Internet",
+            "icon": "🌐"
+          },
+          {
+            "word": "イヤホン",
+            "romaji": "iyahon",
+            "meaning": "Auriculares",
+            "meaningEn": "Earphones",
+            "icon": "🎧"
+          },
+          {
+            "word": "イタリア",
+            "romaji": "itaria",
+            "meaning": "Italia",
+            "meaningEn": "Italy",
+            "icon": "🇮🇹"
+          },
+          {
+            "word": "イベント",
+            "romaji": "ibento",
+            "meaning": "Evento",
+            "meaningEn": "Event",
+            "icon": "🎉"
+          }
+        ]
+      },
+      {
+        "kana": "ウ",
+        "romaji": "u",
+        "group": "vowels_k_s",
+        "tricky": true,
+        "similar": [
+          "ワ",
+          "フ",
+          "ラ",
+          "ク",
+          "ヲ",
+          "ツ",
+          "ス"
+        ],
+        "mnemonic": "Un paraguas (\"umbrella\") con su punta arriba y el mango curvo.",
+        "mnemonicEn": "An umbrella with its tip on top and a curved handle.",
+        "examples": [
+          {
+            "word": "ウイスキー",
+            "romaji": "uisukii",
+            "meaning": "Whisky",
+            "meaningEn": "Whisky",
+            "icon": "🥃"
+          },
+          {
+            "word": "ウール",
+            "romaji": "uuru",
+            "meaning": "Lana",
+            "meaningEn": "Wool",
+            "icon": "🧶"
+          },
+          {
+            "word": "ウクライナ",
+            "romaji": "ukuraina",
+            "meaning": "Ucrania",
+            "meaningEn": "Ukraine",
+            "icon": "🇺🇦"
+          },
+          {
+            "word": "ウエイター",
+            "romaji": "ueitaa",
+            "meaning": "Camarero",
+            "meaningEn": "Waiter",
+            "icon": "🤵"
+          },
+          {
+            "word": "ウインク",
+            "romaji": "uinku",
+            "meaning": "Guiño",
+            "meaningEn": "Wink",
+            "icon": "😉"
+          }
+        ]
+      },
+      {
+        "kana": "エ",
+        "romaji": "e",
+        "group": "vowels_k_s",
+        "tricky": false,
+        "similar": [
+          "ユ",
+          "コ",
+          "ニ",
+          "ヨ",
+          "ミ",
+          "ロ",
+          "ス"
+        ],
+        "mnemonic": "Una viga de acero en forma de I, como el eje de un \"elevador\".",
+        "mnemonicEn": "A steel I-beam, like the shaft of an \"e\"levator.",
+        "examples": [
+          {
+            "word": "エレベーター",
+            "romaji": "erebeetaa",
+            "meaning": "Ascensor",
+            "meaningEn": "Elevator",
+            "icon": "🛗"
+          },
+          {
+            "word": "エアコン",
+            "romaji": "eakon",
+            "meaning": "Aire acondicionado",
+            "meaningEn": "Air conditioner",
+            "icon": "❄️"
+          },
+          {
+            "word": "エネルギー",
+            "romaji": "enerugii",
+            "meaning": "Energía",
+            "meaningEn": "Energy",
+            "icon": "⚡"
+          },
+          {
+            "word": "エンジン",
+            "romaji": "enjin",
+            "meaning": "Motor",
+            "meaningEn": "Engine",
+            "icon": "🚗"
+          },
+          {
+            "word": "エプロン",
+            "romaji": "epuron",
+            "meaning": "Delantal",
+            "meaningEn": "Apron",
+            "icon": "👩‍🍳"
+          }
+        ]
+      },
+      {
+        "kana": "オ",
+        "romaji": "o",
+        "group": "vowels_k_s",
+        "tricky": false,
+        "similar": [
+          "ホ",
+          "ナ",
+          "ス",
+          "メ",
+          "ヌ",
+          "ヨ"
+        ],
+        "mnemonic": "Una persona de pie con los brazos abiertos diciendo \"¡Oh!\".",
+        "mnemonicEn": "A person standing with arms wide open saying \"Oh!\".",
+        "examples": [
+          {
+            "word": "オレンジ",
+            "romaji": "orenji",
+            "meaning": "Naranja",
+            "meaningEn": "Orange",
+            "icon": "🍊"
+          },
+          {
+            "word": "オムライス",
+            "romaji": "omuraisu",
+            "meaning": "Arroz con tortilla",
+            "meaningEn": "Omelet rice",
+            "icon": "🍳"
+          },
+          {
+            "word": "オフィス",
+            "romaji": "ofisu",
+            "meaning": "Oficina",
+            "meaningEn": "Office",
+            "icon": "🏢"
+          },
+          {
+            "word": "オートバイ",
+            "romaji": "ootobai",
+            "meaning": "Motocicleta",
+            "meaningEn": "Motorcycle",
+            "icon": "🏍️"
+          },
+          {
+            "word": "オーストラリア",
+            "romaji": "oosutoraria",
+            "meaning": "Australia",
+            "meaningEn": "Australia",
+            "icon": "🇦🇺"
+          }
+        ]
+      },
+      {
+        "kana": "カ",
+        "romaji": "ka",
+        "group": "vowels_k_s",
+        "tricky": false,
+        "similar": [
+          "ケ",
+          "ナ",
+          "タ",
+          "ワ",
+          "フ",
+          "ヤ"
+        ],
+        "mnemonic": "Una patada de karate: \"¡ka-ra-te!\".",
+        "mnemonicEn": "A karate kick: \"ka-ra-te!\".",
+        "examples": [
+          {
+            "word": "カメラ",
+            "romaji": "kamera",
+            "meaning": "Cámara",
+            "meaningEn": "Camera",
+            "icon": "📷"
+          },
+          {
+            "word": "カレー",
+            "romaji": "karee",
+            "meaning": "Curry",
+            "meaningEn": "Curry",
+            "icon": "🍛"
+          },
+          {
+            "word": "カフェ",
+            "romaji": "kafe",
+            "meaning": "Cafetería",
+            "meaningEn": "Café",
+            "icon": "☕"
+          },
+          {
+            "word": "カード",
+            "romaji": "kaado",
+            "meaning": "Tarjeta",
+            "meaningEn": "Card",
+            "icon": "💳"
+          },
+          {
+            "word": "カップ",
+            "romaji": "kappu",
+            "meaning": "Taza / Copa",
+            "meaningEn": "Cup",
+            "icon": "🥤"
+          }
+        ]
+      },
+      {
+        "kana": "キ",
+        "romaji": "ki",
+        "group": "vowels_k_s",
+        "tricky": false,
+        "similar": [
+          "サ",
+          "チ",
+          "テ",
+          "ト",
+          "ネ",
+          "ナ"
+        ],
+        "mnemonic": "Una llave (\"key\" en inglés) con dos dientes cruzados.",
+        "mnemonicEn": "A key (\"ki\" sounds like \"key\") with two crossing teeth.",
+        "examples": [
+          {
+            "word": "キャベツ",
+            "romaji": "kyabetsu",
+            "meaning": "Repollo",
+            "meaningEn": "Cabbage",
+            "icon": "🥬"
+          },
+          {
+            "word": "キッチン",
+            "romaji": "kicchin",
+            "meaning": "Cocina",
+            "meaningEn": "Kitchen",
+            "icon": "🍳"
+          },
+          {
+            "word": "キーボード",
+            "romaji": "kiiboodo",
+            "meaning": "Teclado",
+            "meaningEn": "Keyboard",
+            "icon": "⌨️"
+          },
+          {
+            "word": "キロ",
+            "romaji": "kiro",
+            "meaning": "Kilo",
+            "meaningEn": "Kilo",
+            "icon": "⚖️"
+          },
+          {
+            "word": "キス",
+            "romaji": "kisu",
+            "meaning": "Beso",
+            "meaningEn": "Kiss",
+            "icon": "😘"
+          }
+        ]
+      },
+      {
+        "kana": "ク",
+        "romaji": "ku",
+        "group": "vowels_k_s",
+        "tricky": true,
+        "similar": [
+          "タ",
+          "ケ",
+          "ワ",
+          "ス",
+          "ウ",
+          "フ"
+        ],
+        "mnemonic": "La hoja curva de un cuchillo: \"ku\" de \"cuchillo\".",
+        "mnemonicEn": "The curved blade of a knife, like a \"cu\"t (\"ku\").",
+        "examples": [
+          {
+            "word": "クッキー",
+            "romaji": "kukkii",
+            "meaning": "Galleta",
+            "meaningEn": "Cookie",
+            "icon": "🍪"
+          },
+          {
+            "word": "クラス",
+            "romaji": "kurasu",
+            "meaning": "Clase",
+            "meaningEn": "Class",
+            "icon": "🏫"
+          },
+          {
+            "word": "クリスマス",
+            "romaji": "kurisumasu",
+            "meaning": "Navidad",
+            "meaningEn": "Christmas",
+            "icon": "🎄"
+          },
+          {
+            "word": "クレヨン",
+            "romaji": "kureyon",
+            "meaning": "Crayón",
+            "meaningEn": "Crayon",
+            "icon": "🖍️"
+          },
+          {
+            "word": "クリーム",
+            "romaji": "kuriimu",
+            "meaning": "Crema",
+            "meaningEn": "Cream",
+            "icon": "🍦"
+          }
+        ]
+      },
+      {
+        "kana": "ケ",
+        "romaji": "ke",
+        "group": "vowels_k_s",
+        "tricky": false,
+        "similar": [
+          "ク",
+          "タ",
+          "カ",
+          "ナ",
+          "イ",
+          "チ"
+        ],
+        "mnemonic": "Un barril (\"keg\") visto de lado con una duela inclinada.",
+        "mnemonicEn": "A keg seen from the side with a slanted stave.",
+        "examples": [
+          {
+            "word": "ケーキ",
+            "romaji": "keeki",
+            "meaning": "Pastel",
+            "meaningEn": "Cake",
+            "icon": "🍰"
+          },
+          {
+            "word": "ケチャップ",
+            "romaji": "kechappu",
+            "meaning": "Kétchup",
+            "meaningEn": "Ketchup",
+            "icon": "🍅"
+          },
+          {
+            "word": "ケーブル",
+            "romaji": "keeburu",
+            "meaning": "Cable",
+            "meaningEn": "Cable",
+            "icon": "🔌"
+          },
+          {
+            "word": "ケース",
+            "romaji": "keesu",
+            "meaning": "Estuche / Caja",
+            "meaningEn": "Case",
+            "icon": "🧳"
+          }
+        ]
+      },
+      {
+        "kana": "コ",
+        "romaji": "ko",
+        "group": "vowels_k_s",
+        "tricky": false,
+        "similar": [
+          "ユ",
+          "ニ",
+          "エ",
+          "ヨ",
+          "ロ",
+          "ス"
+        ],
+        "mnemonic": "Un cofre abierto por un lado (\"ko\" de \"cofre\").",
+        "mnemonicEn": "A chest open on one side (\"ko\" as in \"coffer\").",
+        "examples": [
+          {
+            "word": "コーヒー",
+            "romaji": "koohii",
+            "meaning": "Café",
+            "meaningEn": "Coffee",
+            "icon": "☕"
+          },
+          {
+            "word": "コンピューター",
+            "romaji": "konpyuutaa",
+            "meaning": "Computadora",
+            "meaningEn": "Computer",
+            "icon": "💻"
+          },
+          {
+            "word": "コピー",
+            "romaji": "kopii",
+            "meaning": "Copia",
+            "meaningEn": "Copy",
+            "icon": "📄"
+          },
+          {
+            "word": "コート",
+            "romaji": "kooto",
+            "meaning": "Abrigo",
+            "meaningEn": "Coat",
+            "icon": "🧥"
+          },
+          {
+            "word": "コーラ",
+            "romaji": "koora",
+            "meaning": "Refresco de cola",
+            "meaningEn": "Cola",
+            "icon": "🥤"
+          }
+        ]
+      },
+      {
+        "kana": "サ",
+        "romaji": "sa",
+        "group": "vowels_k_s",
+        "tricky": false,
+        "similar": [
+          "セ",
+          "キ",
+          "チ",
+          "ナ",
+          "ヤ",
+          "テ"
+        ],
+        "mnemonic": "Dos espadas verticales de samurái unidas por una faja: \"sa-murái\".",
+        "mnemonicEn": "Two vertical samurai swords tied together by a sash: \"sa-murai\".",
+        "examples": [
+          {
+            "word": "サッカー",
+            "romaji": "sakkaa",
+            "meaning": "Fútbol",
+            "meaningEn": "Soccer",
+            "icon": "⚽"
+          },
+          {
+            "word": "サラダ",
+            "romaji": "sarada",
+            "meaning": "Ensalada",
+            "meaningEn": "Salad",
+            "icon": "🥗"
+          },
+          {
+            "word": "サンドイッチ",
+            "romaji": "sandoicchi",
+            "meaning": "Sándwich",
+            "meaningEn": "Sandwich",
+            "icon": "🥪"
+          },
+          {
+            "word": "サイズ",
+            "romaji": "saizu",
+            "meaning": "Talla / Tamaño",
+            "meaningEn": "Size",
+            "icon": "📏"
+          },
+          {
+            "word": "サービス",
+            "romaji": "saabisu",
+            "meaning": "Servicio",
+            "meaningEn": "Service",
+            "icon": "🛎️"
+          }
+        ]
+      },
+      {
+        "kana": "シ",
+        "romaji": "shi",
+        "group": "vowels_k_s",
+        "tricky": true,
+        "similar": [
+          "ツ",
+          "ソ",
+          "ン",
+          "ミ",
+          "ト"
+        ],
+        "mnemonic": "Sus trazos se acuestan como una sonrisa de lado: ¡SHI es horizontal, TSU es vertical!",
+        "mnemonicEn": "Its strokes lie sideways like a smile: SHI is horizontal, TSU is vertical!",
+        "examples": [
+          {
+            "word": "シャツ",
+            "romaji": "shatsu",
+            "meaning": "Camisa",
+            "meaningEn": "Shirt",
+            "icon": "👕"
+          },
+          {
+            "word": "シャワー",
+            "romaji": "shawaa",
+            "meaning": "Ducha",
+            "meaningEn": "Shower",
+            "icon": "🚿"
+          },
+          {
+            "word": "システム",
+            "romaji": "shisutemu",
+            "meaning": "Sistema",
+            "meaningEn": "System",
+            "icon": "⚙️"
+          },
+          {
+            "word": "シャンプー",
+            "romaji": "shanpuu",
+            "meaning": "Champú",
+            "meaningEn": "Shampoo",
+            "icon": "🧴"
+          },
+          {
+            "word": "シーフード",
+            "romaji": "shiifuudo",
+            "meaning": "Mariscos",
+            "meaningEn": "Seafood",
+            "icon": "🦐"
+          }
+        ]
+      },
+      {
+        "kana": "ス",
+        "romaji": "su",
+        "group": "vowels_k_s",
+        "tricky": false,
+        "similar": [
+          "ヌ",
+          "ク",
+          "ア",
+          "タ",
+          "マ",
+          "メ"
+        ],
+        "mnemonic": "Un surfista (\"surf\") deslizándose por una ola inclinada.",
+        "mnemonicEn": "A surfer (\"surf\") sliding down a slanted wave.",
+        "examples": [
+          {
+            "word": "スーパー",
+            "romaji": "suupaa",
+            "meaning": "Supermercado",
+            "meaningEn": "Supermarket",
+            "icon": "🛒"
+          },
+          {
+            "word": "スマホ",
+            "romaji": "sumaho",
+            "meaning": "Teléfono inteligente",
+            "meaningEn": "Smartphone",
+            "icon": "📱"
+          },
+          {
+            "word": "スポーツ",
+            "romaji": "supootsu",
+            "meaning": "Deporte",
+            "meaningEn": "Sports",
+            "icon": "🏅"
+          },
+          {
+            "word": "スプーン",
+            "romaji": "supuun",
+            "meaning": "Cuchara",
+            "meaningEn": "Spoon",
+            "icon": "🥄"
+          },
+          {
+            "word": "スキー",
+            "romaji": "sukii",
+            "meaning": "Esquí",
+            "meaningEn": "Skiing",
+            "icon": "⛷️"
+          }
+        ]
+      },
+      {
+        "kana": "セ",
+        "romaji": "se",
+        "group": "vowels_k_s",
+        "tricky": false,
+        "similar": [
+          "サ",
+          "ヤ",
+          "ヒ",
+          "モ",
+          "ヨ"
+        ],
+        "mnemonic": "Un centinela (\"se-ntinela\") con el brazo extendido señalando.",
+        "mnemonicEn": "A sentry (\"se-ntry\") with an outstretched arm pointing.",
+        "examples": [
+          {
+            "word": "セーター",
+            "romaji": "seetaa",
+            "meaning": "Suéter",
+            "meaningEn": "Sweater",
+            "icon": "🧶"
+          },
+          {
+            "word": "セット",
+            "romaji": "setto",
+            "meaning": "Conjunto / Set",
+            "meaningEn": "Set",
+            "icon": "🎁"
+          },
+          {
+            "word": "セール",
+            "romaji": "seeru",
+            "meaning": "Rebajas",
+            "meaningEn": "Sale",
+            "icon": "🏷️"
+          },
+          {
+            "word": "センチ",
+            "romaji": "senchi",
+            "meaning": "Centímetro",
+            "meaningEn": "Centimeter",
+            "icon": "📏"
+          },
+          {
+            "word": "セロリ",
+            "romaji": "serori",
+            "meaning": "Apio",
+            "meaningEn": "Celery",
+            "icon": "🥬"
+          }
+        ]
+      },
+      {
+        "kana": "ソ",
+        "romaji": "so",
+        "group": "vowels_k_s",
+        "tricky": true,
+        "similar": [
+          "ン",
+          "シ",
+          "ツ",
+          "リ",
+          "ヲ"
+        ],
+        "mnemonic": "Una aguja de coser (\"sew\") cayendo casi en vertical; la ン se acuesta más.",
+        "mnemonicEn": "A sewing needle (\"sew\") dropping almost vertically; ン lies flatter.",
+        "examples": [
+          {
+            "word": "ソファー",
+            "romaji": "sofaa",
+            "meaning": "Sofá",
+            "meaningEn": "Sofa",
+            "icon": "🛋️"
+          },
+          {
+            "word": "ソース",
+            "romaji": "soosu",
+            "meaning": "Salsa",
+            "meaningEn": "Sauce",
+            "icon": "🥫"
+          },
+          {
+            "word": "ソーセージ",
+            "romaji": "sooseeji",
+            "meaning": "Salchicha",
+            "meaningEn": "Sausage",
+            "icon": "🌭"
+          },
+          {
+            "word": "ソフト",
+            "romaji": "sofuto",
+            "meaning": "Suave / Programa",
+            "meaningEn": "Soft / Software",
+            "icon": "💾"
+          },
+          {
+            "word": "ソーダ",
+            "romaji": "sooda",
+            "meaning": "Soda",
+            "meaningEn": "Soda",
+            "icon": "🥤"
+          }
+        ]
+      },
+      {
+        "kana": "タ",
+        "romaji": "ta",
+        "group": "t_n_h",
+        "tricky": true,
+        "similar": [
+          "ク",
+          "ケ",
+          "ワ",
+          "ナ",
+          "チ",
+          "ヲ"
+        ],
+        "mnemonic": "Un \"ク\" con una raya extra cruzada, como un \"ta\"co doblado.",
+        "mnemonicEn": "Like \"ク\" with an extra crossing stroke, a folded \"ta\"co.",
+        "examples": [
+          {
+            "word": "タクシー",
+            "romaji": "takushii",
+            "meaning": "Taxi",
+            "meaningEn": "Taxi",
+            "icon": "🚕"
+          },
+          {
+            "word": "タオル",
+            "romaji": "taoru",
+            "meaning": "Toalla",
+            "meaningEn": "Towel",
+            "icon": "🛁"
+          },
+          {
+            "word": "タバコ",
+            "romaji": "tabako",
+            "meaning": "Cigarrillo",
+            "meaningEn": "Cigarette",
+            "icon": "🚬"
+          },
+          {
+            "word": "タイヤ",
+            "romaji": "taiya",
+            "meaning": "Neumático",
+            "meaningEn": "Tire",
+            "icon": "🛞"
+          },
+          {
+            "word": "タイプ",
+            "romaji": "taipu",
+            "meaning": "Tipo",
+            "meaningEn": "Type",
+            "icon": "🔤"
+          }
+        ]
+      },
+      {
+        "kana": "チ",
+        "romaji": "chi",
+        "group": "t_n_h",
+        "tricky": false,
+        "similar": [
+          "テ",
+          "キ",
+          "サ",
+          "ナ",
+          "ケ"
+        ],
+        "mnemonic": "Una chica (\"chi-ca\") animadora saltando con los brazos en cruz.",
+        "mnemonicEn": "A cheerleader (\"chi\" ~ \"cheer\") jumping with arms crossed.",
+        "examples": [
+          {
+            "word": "チーズ",
+            "romaji": "chiizu",
+            "meaning": "Queso",
+            "meaningEn": "Cheese",
+            "icon": "🧀"
+          },
+          {
+            "word": "チョコレート",
+            "romaji": "chokoreeto",
+            "meaning": "Chocolate",
+            "meaningEn": "Chocolate",
+            "icon": "🍫"
+          },
+          {
+            "word": "チケット",
+            "romaji": "chiketto",
+            "meaning": "Boleto / Entrada",
+            "meaningEn": "Ticket",
+            "icon": "🎟️"
+          },
+          {
+            "word": "チーム",
+            "romaji": "chiimu",
+            "meaning": "Equipo",
+            "meaningEn": "Team",
+            "icon": "👥"
+          },
+          {
+            "word": "チップ",
+            "romaji": "chippu",
+            "meaning": "Propina",
+            "meaningEn": "Tip",
+            "icon": "💵"
+          }
+        ]
+      },
+      {
+        "kana": "ツ",
+        "romaji": "tsu",
+        "group": "t_n_h",
+        "tricky": true,
+        "similar": [
+          "シ",
+          "ソ",
+          "ン",
+          "ミ",
+          "ウ"
+        ],
+        "mnemonic": "Las gotas de un \"tsu\"nami caen en vertical: ¡TSU es vertical, SHI es horizontal!",
+        "mnemonicEn": "The drops of a \"tsu\"nami fall vertically: TSU is vertical, SHI is horizontal!",
+        "examples": [
+          {
+            "word": "ツアー",
+            "romaji": "tsuaa",
+            "meaning": "Gira / Excursión",
+            "meaningEn": "Tour",
+            "icon": "🧳"
+          },
+          {
+            "word": "ツナ",
+            "romaji": "tsuna",
+            "meaning": "Atún",
+            "meaningEn": "Tuna",
+            "icon": "🐟"
+          },
+          {
+            "word": "ツリー",
+            "romaji": "tsurii",
+            "meaning": "Árbol de Navidad",
+            "meaningEn": "Tree",
+            "icon": "🎄"
+          },
+          {
+            "word": "ツイン",
+            "romaji": "tsuin",
+            "meaning": "Habitación doble",
+            "meaningEn": "Twin room",
+            "icon": "🛏️"
+          },
+          {
+            "word": "ツイッター",
+            "romaji": "tsuittaa",
+            "meaning": "Twitter",
+            "meaningEn": "Twitter",
+            "icon": "🐦"
+          }
+        ]
+      },
+      {
+        "kana": "テ",
+        "romaji": "te",
+        "group": "t_n_h",
+        "tricky": false,
+        "similar": [
+          "チ",
+          "ナ",
+          "キ",
+          "ヨ"
+        ],
+        "mnemonic": "Una \"te\"nda de campaña: dos vigas horizontales sostenidas por un poste.",
+        "mnemonicEn": "A \"te\"nt: two cross-beams held up by a single pole.",
+        "examples": [
+          {
+            "word": "テレビ",
+            "romaji": "terebi",
+            "meaning": "Televisor",
+            "meaningEn": "Television",
+            "icon": "📺"
+          },
+          {
+            "word": "テスト",
+            "romaji": "tesuto",
+            "meaning": "Examen / Prueba",
+            "meaningEn": "Test",
+            "icon": "📝"
+          },
+          {
+            "word": "テーブル",
+            "romaji": "teeburu",
+            "meaning": "Mesa",
+            "meaningEn": "Table",
+            "icon": "🍽️"
+          },
+          {
+            "word": "テニス",
+            "romaji": "tenisu",
+            "meaning": "Tenis",
+            "meaningEn": "Tennis",
+            "icon": "🎾"
+          },
+          {
+            "word": "テント",
+            "romaji": "tento",
+            "meaning": "Tienda de campaña",
+            "meaningEn": "Tent",
+            "icon": "⛺"
+          }
+        ]
+      },
+      {
+        "kana": "ト",
+        "romaji": "to",
+        "group": "t_n_h",
+        "tricky": false,
+        "similar": [
+          "ヒ",
+          "ナ",
+          "ニ",
+          "ホ"
+        ],
+        "mnemonic": "Un \"to\"tem con una rama a un lado.",
+        "mnemonicEn": "A \"to\"tem pole with a branch on one side.",
+        "examples": [
+          {
+            "word": "トマト",
+            "romaji": "tomato",
+            "meaning": "Tomate",
+            "meaningEn": "Tomato",
+            "icon": "🍅"
+          },
+          {
+            "word": "トイレ",
+            "romaji": "toire",
+            "meaning": "Baño",
+            "meaningEn": "Toilet",
+            "icon": "🚻"
+          },
+          {
+            "word": "トラック",
+            "romaji": "torakku",
+            "meaning": "Camión",
+            "meaningEn": "Truck",
+            "icon": "🚚"
+          },
+          {
+            "word": "トースト",
+            "romaji": "toosuto",
+            "meaning": "Tostada",
+            "meaningEn": "Toast",
+            "icon": "🍞"
+          },
+          {
+            "word": "トンネル",
+            "romaji": "tonneru",
+            "meaning": "Túnel",
+            "meaningEn": "Tunnel",
+            "icon": "🚇"
+          }
+        ]
+      },
+      {
+        "kana": "ナ",
+        "romaji": "na",
+        "group": "t_n_h",
+        "tricky": false,
+        "similar": [
+          "メ",
+          "ヌ",
+          "タ",
+          "ケ",
+          "オ",
+          "カ"
+        ],
+        "mnemonic": "Una cruz con una \"na\"vaja curva clavada.",
+        "mnemonicEn": "A cross with a \"na\"il driven in at a slant.",
+        "examples": [
+          {
+            "word": "ナイフ",
+            "romaji": "naifu",
+            "meaning": "Cuchillo",
+            "meaningEn": "Knife",
+            "icon": "🔪"
+          },
+          {
+            "word": "ナース",
+            "romaji": "naasu",
+            "meaning": "Enfermera",
+            "meaningEn": "Nurse",
+            "icon": "👩‍⚕️"
+          },
+          {
+            "word": "ナンバー",
+            "romaji": "nanbaa",
+            "meaning": "Número",
+            "meaningEn": "Number",
+            "icon": "🔢"
+          },
+          {
+            "word": "ナイト",
+            "romaji": "naito",
+            "meaning": "Noche / Caballero",
+            "meaningEn": "Night / Knight",
+            "icon": "🌙"
+          },
+          {
+            "word": "ナプキン",
+            "romaji": "napukin",
+            "meaning": "Servilleta",
+            "meaningEn": "Napkin",
+            "icon": "🧻"
+          }
+        ]
+      },
+      {
+        "kana": "ニ",
+        "romaji": "ni",
+        "group": "t_n_h",
+        "tricky": false,
+        "similar": [
+          "ミ",
+          "ユ",
+          "エ",
+          "コ"
+        ],
+        "mnemonic": "Dos barras horizontales, como el kanji 二 (\"ni\" = dos).",
+        "mnemonicEn": "Two horizontal bars, like the kanji 二 (\"ni\" = two).",
+        "examples": [
+          {
+            "word": "ニュース",
+            "romaji": "nyuusu",
+            "meaning": "Noticias",
+            "meaningEn": "News",
+            "icon": "📰"
+          },
+          {
+            "word": "ニット",
+            "romaji": "nitto",
+            "meaning": "Prenda tejida",
+            "meaningEn": "Knitwear",
+            "icon": "🧶"
+          },
+          {
+            "word": "ニコニコ",
+            "romaji": "nikoniko",
+            "meaning": "Sonriendo",
+            "meaningEn": "Smiling",
+            "icon": "😊"
+          },
+          {
+            "word": "ニックネーム",
+            "romaji": "nikkuneemu",
+            "meaning": "Apodo",
+            "meaningEn": "Nickname",
+            "icon": "🏷️"
+          }
+        ]
+      },
+      {
+        "kana": "ヌ",
+        "romaji": "nu",
+        "group": "t_n_h",
+        "tricky": true,
+        "similar": [
+          "ス",
+          "ア",
+          "ナ",
+          "メ",
+          "ク"
+        ],
+        "mnemonic": "Dos trazos enredados como un \"nu\"do.",
+        "mnemonicEn": "Two strokes tangled up like a \"noo\"dle (\"nu\").",
+        "examples": [
+          {
+            "word": "ヌードル",
+            "romaji": "nuudoru",
+            "meaning": "Fideos",
+            "meaningEn": "Noodles",
+            "icon": "🍜"
+          },
+          {
+            "word": "ヌガー",
+            "romaji": "nugaa",
+            "meaning": "Turrón",
+            "meaningEn": "Nougat",
+            "icon": "🍬"
+          },
+          {
+            "word": "カヌー",
+            "romaji": "kanuu",
+            "meaning": "Canoa",
+            "meaningEn": "Canoe",
+            "icon": "🛶"
+          },
+          {
+            "word": "ヌートリア",
+            "romaji": "nuutoria",
+            "meaning": "Coipú / Nutria",
+            "meaningEn": "Coypu",
+            "icon": "🦫"
+          }
+        ]
+      },
+      {
+        "kana": "ネ",
+        "romaji": "ne",
+        "group": "t_n_h",
+        "tricky": false,
+        "similar": [
+          "キ",
+          "ホ",
+          "ヌ",
+          "ス",
+          "オ"
+        ],
+        "mnemonic": "Una red (\"net\" en inglés) colgada de un poste.",
+        "mnemonicEn": "A \"ne\"t hanging from a pole.",
+        "examples": [
+          {
+            "word": "ネクタイ",
+            "romaji": "nekutai",
+            "meaning": "Corbata",
+            "meaningEn": "Necktie",
+            "icon": "👔"
+          },
+          {
+            "word": "ネット",
+            "romaji": "netto",
+            "meaning": "Red / Internet",
+            "meaningEn": "Net",
+            "icon": "🌐"
+          },
+          {
+            "word": "ネックレス",
+            "romaji": "nekkuresu",
+            "meaning": "Collar",
+            "meaningEn": "Necklace",
+            "icon": "📿"
+          },
+          {
+            "word": "ネイル",
+            "romaji": "neiru",
+            "meaning": "Uñas / Manicura",
+            "meaningEn": "Nails",
+            "icon": "💅"
+          }
+        ]
+      },
+      {
+        "kana": "ノ",
+        "romaji": "no",
+        "group": "t_n_h",
+        "tricky": false,
+        "similar": [
+          "ソ",
+          "ン",
+          "リ",
+          "シ",
+          "ツ"
+        ],
+        "mnemonic": "Un solo trazo inclinado: la mitad de una señal de \"NO\".",
+        "mnemonicEn": "A single slanting slash: half of a \"NO\" sign.",
+        "examples": [
+          {
+            "word": "ノート",
+            "romaji": "nooto",
+            "meaning": "Cuaderno",
+            "meaningEn": "Notebook",
+            "icon": "📓"
+          },
+          {
+            "word": "ノック",
+            "romaji": "nokku",
+            "meaning": "Tocar la puerta",
+            "meaningEn": "Knock",
+            "icon": "🚪"
+          },
+          {
+            "word": "ノイズ",
+            "romaji": "noizu",
+            "meaning": "Ruido",
+            "meaningEn": "Noise",
+            "icon": "🔇"
+          },
+          {
+            "word": "ノルウェー",
+            "romaji": "noruwee",
+            "meaning": "Noruega",
+            "meaningEn": "Norway",
+            "icon": "🇳🇴"
+          }
+        ]
+      },
+      {
+        "kana": "ハ",
+        "romaji": "ha",
+        "group": "t_n_h",
+        "tricky": false,
+        "similar": [
+          "ヘ",
+          "ル",
+          "ノ",
+          "ソ",
+          "ン"
+        ],
+        "mnemonic": "Dos trazos que se abren como una carcajada: \"¡ja-ja!\".",
+        "mnemonicEn": "Two strokes spreading apart like a hearty \"ha-ha!\".",
+        "examples": [
+          {
+            "word": "ハンバーガー",
+            "romaji": "hanbaagaa",
+            "meaning": "Hamburguesa",
+            "meaningEn": "Hamburger",
+            "icon": "🍔"
+          },
+          {
+            "word": "ハム",
+            "romaji": "hamu",
+            "meaning": "Jamón",
+            "meaningEn": "Ham",
+            "icon": "🥓"
+          },
+          {
+            "word": "ハート",
+            "romaji": "haato",
+            "meaning": "Corazón",
+            "meaningEn": "Heart",
+            "icon": "❤️"
+          },
+          {
+            "word": "ハンカチ",
+            "romaji": "hankachi",
+            "meaning": "Pañuelo",
+            "meaningEn": "Handkerchief",
+            "icon": "🤧"
+          },
+          {
+            "word": "ハイキング",
+            "romaji": "haikingu",
+            "meaning": "Senderismo",
+            "meaningEn": "Hiking",
+            "icon": "🥾"
+          }
+        ]
+      },
+      {
+        "kana": "ヒ",
+        "romaji": "hi",
+        "group": "t_n_h",
+        "tricky": false,
+        "similar": [
+          "セ",
+          "ト",
+          "ヨ",
+          "エ",
+          "ロ"
+        ],
+        "mnemonic": "Una risita de lado, \"¡hi-hi!\", con la barbilla levantada.",
+        "mnemonicEn": "A sideways giggle, \"hee-hee!\", with the chin lifted.",
+        "examples": [
+          {
+            "word": "ヒーロー",
+            "romaji": "hiiroo",
+            "meaning": "Héroe",
+            "meaningEn": "Hero",
+            "icon": "🦸"
+          },
+          {
+            "word": "ヒント",
+            "romaji": "hinto",
+            "meaning": "Pista",
+            "meaningEn": "Hint",
+            "icon": "💡"
+          },
+          {
+            "word": "ヒット",
+            "romaji": "hitto",
+            "meaning": "Éxito",
+            "meaningEn": "Hit",
+            "icon": "🎯"
+          },
+          {
+            "word": "ヒール",
+            "romaji": "hiiru",
+            "meaning": "Tacón alto",
+            "meaningEn": "Heel",
+            "icon": "👠"
+          },
+          {
+            "word": "ヒーター",
+            "romaji": "hiitaa",
+            "meaning": "Calefactor",
+            "meaningEn": "Heater",
+            "icon": "🔥"
+          }
+        ]
+      },
+      {
+        "kana": "フ",
+        "romaji": "fu",
+        "group": "t_n_h",
+        "tricky": false,
+        "similar": [
+          "ウ",
+          "ワ",
+          "ク",
+          "ヲ",
+          "ラ",
+          "ア"
+        ],
+        "mnemonic": "Un ventilador (\"fan\") con una sola aspa: ¡fuuu!",
+        "mnemonicEn": "A single fan blade blowing air: \"fuuu!\".",
+        "examples": [
+          {
+            "word": "フォーク",
+            "romaji": "fooku",
+            "meaning": "Tenedor",
+            "meaningEn": "Fork",
+            "icon": "🍴"
+          },
+          {
+            "word": "ファイル",
+            "romaji": "fairu",
+            "meaning": "Archivo",
+            "meaningEn": "File",
+            "icon": "📁"
+          },
+          {
+            "word": "フランス",
+            "romaji": "furansu",
+            "meaning": "Francia",
+            "meaningEn": "France",
+            "icon": "🇫🇷"
+          },
+          {
+            "word": "フルーツ",
+            "romaji": "furuutsu",
+            "meaning": "Fruta",
+            "meaningEn": "Fruit",
+            "icon": "🍎"
+          },
+          {
+            "word": "フライ",
+            "romaji": "furai",
+            "meaning": "Frito",
+            "meaningEn": "Fried food",
+            "icon": "🍤"
+          }
+        ]
+      },
+      {
+        "kana": "ヘ",
+        "romaji": "he",
+        "group": "t_n_h",
+        "tricky": false,
+        "similar": [
+          "ハ",
+          "ヒ",
+          "ル",
+          "ス",
+          "ノ"
+        ],
+        "mnemonic": "Casi idéntica a へ del hiragana: un tejado o pico (\"he\").",
+        "mnemonicEn": "Almost identical to hiragana へ: a roof or peak (\"he\").",
+        "examples": [
+          {
+            "word": "ヘリコプター",
+            "romaji": "herikoputaa",
+            "meaning": "Helicóptero",
+            "meaningEn": "Helicopter",
+            "icon": "🚁"
+          },
+          {
+            "word": "ヘルメット",
+            "romaji": "herumetto",
+            "meaning": "Casco",
+            "meaningEn": "Helmet",
+            "icon": "⛑️"
+          },
+          {
+            "word": "ヘッドホン",
+            "romaji": "heddohon",
+            "meaning": "Audífonos",
+            "meaningEn": "Headphones",
+            "icon": "🎧"
+          },
+          {
+            "word": "ヘア",
+            "romaji": "heaa",
+            "meaning": "Cabello",
+            "meaningEn": "Hair",
+            "icon": "💇"
+          }
+        ]
+      },
+      {
+        "kana": "ホ",
+        "romaji": "ho",
+        "group": "t_n_h",
+        "tricky": false,
+        "similar": [
+          "オ",
+          "ネ",
+          "ナ",
+          "ヌ",
+          "ス"
+        ],
+        "mnemonic": "Un árbol con dos ramitas cortas: el letrero de un \"ho\"tel.",
+        "mnemonicEn": "A tree with two short side branches: a \"ho\"tel sign.",
+        "examples": [
+          {
+            "word": "ホテル",
+            "romaji": "hoteru",
+            "meaning": "Hotel",
+            "meaningEn": "Hotel",
+            "icon": "🏨"
+          },
+          {
+            "word": "ホーム",
+            "romaji": "hoomu",
+            "meaning": "Andén / Inicio",
+            "meaningEn": "Platform / Home",
+            "icon": "🚉"
+          },
+          {
+            "word": "ホット",
+            "romaji": "hotto",
+            "meaning": "Caliente",
+            "meaningEn": "Hot",
+            "icon": "☕"
+          },
+          {
+            "word": "ホラー",
+            "romaji": "horaa",
+            "meaning": "Terror",
+            "meaningEn": "Horror",
+            "icon": "👻"
+          },
+          {
+            "word": "ホームページ",
+            "romaji": "hoomupeeji",
+            "meaning": "Página web",
+            "meaningEn": "Homepage",
+            "icon": "🌐"
+          }
+        ]
+      },
+      {
+        "kana": "マ",
+        "romaji": "ma",
+        "group": "m_y_r_w",
+        "tricky": false,
+        "similar": [
+          "ム",
+          "ヤ",
+          "ア",
+          "ヌ",
+          "ク"
+        ],
+        "mnemonic": "Un \"ma\"rtillo con una cuña al final.",
+        "mnemonicEn": "A \"ma\"llet with a wedge on the end.",
+        "examples": [
+          {
+            "word": "マンガ",
+            "romaji": "manga",
+            "meaning": "Manga",
+            "meaningEn": "Manga",
+            "icon": "📚"
+          },
+          {
+            "word": "マスク",
+            "romaji": "masuku",
+            "meaning": "Mascarilla",
+            "meaningEn": "Mask",
+            "icon": "😷"
+          },
+          {
+            "word": "マンション",
+            "romaji": "manshon",
+            "meaning": "Apartamento (edificio)",
+            "meaningEn": "Condominium",
+            "icon": "🏢"
+          },
+          {
+            "word": "マフラー",
+            "romaji": "mafuraa",
+            "meaning": "Bufanda",
+            "meaningEn": "Scarf",
+            "icon": "🧣"
+          },
+          {
+            "word": "マヨネーズ",
+            "romaji": "mayoneezu",
+            "meaning": "Mayonesa",
+            "meaningEn": "Mayonnaise",
+            "icon": "🥚"
+          }
+        ]
+      },
+      {
+        "kana": "ミ",
+        "romaji": "mi",
+        "group": "m_y_r_w",
+        "tricky": false,
+        "similar": [
+          "シ",
+          "ツ",
+          "ニ",
+          "ソ",
+          "ン"
+        ],
+        "mnemonic": "Tres arañazos inclinados de un gato: \"¡mi-au!\".",
+        "mnemonicEn": "Three slanted scratches from a cat: \"mee-ow!\".",
+        "examples": [
+          {
+            "word": "ミルク",
+            "romaji": "miruku",
+            "meaning": "Leche",
+            "meaningEn": "Milk",
+            "icon": "🥛"
+          },
+          {
+            "word": "ミント",
+            "romaji": "minto",
+            "meaning": "Menta",
+            "meaningEn": "Mint",
+            "icon": "🌿"
+          },
+          {
+            "word": "ミス",
+            "romaji": "misu",
+            "meaning": "Error",
+            "meaningEn": "Mistake",
+            "icon": "🙈"
+          },
+          {
+            "word": "ミーティング",
+            "romaji": "miitingu",
+            "meaning": "Reunión",
+            "meaningEn": "Meeting",
+            "icon": "🗓️"
+          },
+          {
+            "word": "ミキサー",
+            "romaji": "mikisaa",
+            "meaning": "Licuadora",
+            "meaningEn": "Blender",
+            "icon": "🥤"
+          }
+        ]
+      },
+      {
+        "kana": "ム",
+        "romaji": "mu",
+        "group": "m_y_r_w",
+        "tricky": false,
+        "similar": [
+          "マ",
+          "ヌ",
+          "ス",
+          "ヤ",
+          "ア"
+        ],
+        "mnemonic": "El cuerno de una vaca: \"¡muuu!\".",
+        "mnemonicEn": "A cow's horn: \"moooo!\".",
+        "examples": [
+          {
+            "word": "ムード",
+            "romaji": "muudo",
+            "meaning": "Ambiente",
+            "meaningEn": "Mood",
+            "icon": "🎶"
+          },
+          {
+            "word": "ムービー",
+            "romaji": "muubii",
+            "meaning": "Película",
+            "meaningEn": "Movie",
+            "icon": "🎬"
+          },
+          {
+            "word": "ムース",
+            "romaji": "muusu",
+            "meaning": "Mousse (postre)",
+            "meaningEn": "Mousse",
+            "icon": "🍮"
+          },
+          {
+            "word": "ムーン",
+            "romaji": "muun",
+            "meaning": "Luna",
+            "meaningEn": "Moon",
+            "icon": "🌙"
+          }
+        ]
+      },
+      {
+        "kana": "メ",
+        "romaji": "me",
+        "group": "m_y_r_w",
+        "tricky": true,
+        "similar": [
+          "ナ",
+          "ヌ",
+          "ノ",
+          "ア",
+          "ソ"
+        ],
+        "mnemonic": "Una \"X\" sobre un ojo (\"me\" significa ojo en hiragana).",
+        "mnemonicEn": "An \"X\" crossing an eye (\"me\" means eye in hiragana).",
+        "examples": [
+          {
+            "word": "メール",
+            "romaji": "meeru",
+            "meaning": "Correo electrónico",
+            "meaningEn": "Email",
+            "icon": "📧"
+          },
+          {
+            "word": "メニュー",
+            "romaji": "menyuu",
+            "meaning": "Menú",
+            "meaningEn": "Menu",
+            "icon": "📋"
+          },
+          {
+            "word": "メモ",
+            "romaji": "memo",
+            "meaning": "Nota",
+            "meaningEn": "Memo",
+            "icon": "📝"
+          },
+          {
+            "word": "メートル",
+            "romaji": "meetoru",
+            "meaning": "Metro",
+            "meaningEn": "Meter",
+            "icon": "📏"
+          },
+          {
+            "word": "メロン",
+            "romaji": "meron",
+            "meaning": "Melón",
+            "meaningEn": "Melon",
+            "icon": "🍈"
+          }
+        ]
+      },
+      {
+        "kana": "モ",
+        "romaji": "mo",
+        "group": "m_y_r_w",
+        "tricky": false,
+        "similar": [
+          "セ",
+          "ヒ",
+          "ヨ",
+          "ユ"
+        ],
+        "mnemonic": "Un \"mo\"squito con dos antenas.",
+        "mnemonicEn": "A \"mo\"squito with two antennae.",
+        "examples": [
+          {
+            "word": "モデル",
+            "romaji": "moderu",
+            "meaning": "Modelo",
+            "meaningEn": "Model",
+            "icon": "👗"
+          },
+          {
+            "word": "モノレール",
+            "romaji": "monoreeru",
+            "meaning": "Monorriel",
+            "meaningEn": "Monorail",
+            "icon": "🚝"
+          },
+          {
+            "word": "モバイル",
+            "romaji": "mobairu",
+            "meaning": "Móvil",
+            "meaningEn": "Mobile",
+            "icon": "📱"
+          },
+          {
+            "word": "モーター",
+            "romaji": "mootaa",
+            "meaning": "Motor",
+            "meaningEn": "Motor",
+            "icon": "⚙️"
+          },
+          {
+            "word": "モニター",
+            "romaji": "monitaa",
+            "meaning": "Monitor",
+            "meaningEn": "Monitor",
+            "icon": "🖥️"
+          }
+        ]
+      },
+      {
+        "kana": "ヤ",
+        "romaji": "ya",
+        "group": "m_y_r_w",
+        "tricky": false,
+        "similar": [
+          "マ",
+          "ア",
+          "セ",
+          "ヒ",
+          "モ"
+        ],
+        "mnemonic": "Un \"ya\"te con su vela inclinada.",
+        "mnemonicEn": "A \"ya\"cht with a slanted sail.",
+        "examples": [
+          {
+            "word": "ヤクルト",
+            "romaji": "yakuruto",
+            "meaning": "Yakult (bebida láctea)",
+            "meaningEn": "Yakult (milk drink)",
+            "icon": "🥛"
+          },
+          {
+            "word": "ヤッホー",
+            "romaji": "yahhoo",
+            "meaning": "¡Yuju!",
+            "meaningEn": "Yoo-hoo!",
+            "icon": "📣"
+          },
+          {
+            "word": "ヤフー",
+            "romaji": "yafuu",
+            "meaning": "Yahoo",
+            "meaningEn": "Yahoo",
+            "icon": "🌐"
+          },
+          {
+            "word": "ヤンキー",
+            "romaji": "yankii",
+            "meaning": "Gamberro / Yanqui",
+            "meaningEn": "Delinquent / Yankee",
+            "icon": "🧢"
+          }
+        ]
+      },
+      {
+        "kana": "ユ",
+        "romaji": "yu",
+        "group": "m_y_r_w",
+        "tricky": false,
+        "similar": [
+          "コ",
+          "エ",
+          "ニ",
+          "ヨ",
+          "ミ"
+        ],
+        "mnemonic": "Una \"U\" cuadrada, como un cuenco para \"yu\"ca.",
+        "mnemonicEn": "A square \"U\" cup that holds \"you\" (\"yu\").",
+        "examples": [
+          {
+            "word": "ユニフォーム",
+            "romaji": "yunifoomu",
+            "meaning": "Uniforme",
+            "meaningEn": "Uniform",
+            "icon": "👕"
+          },
+          {
+            "word": "ユーモア",
+            "romaji": "yuumoa",
+            "meaning": "Humor",
+            "meaningEn": "Humor",
+            "icon": "😄"
+          },
+          {
+            "word": "ユーチューブ",
+            "romaji": "yuuchuubu",
+            "meaning": "YouTube",
+            "meaningEn": "YouTube",
+            "icon": "▶️"
+          },
+          {
+            "word": "ユニーク",
+            "romaji": "yuniiku",
+            "meaning": "Único / Peculiar",
+            "meaningEn": "Unique",
+            "icon": "✨"
+          },
+          {
+            "word": "ユーザー",
+            "romaji": "yuuzaa",
+            "meaning": "Usuario",
+            "meaningEn": "User",
+            "icon": "🙋"
+          }
+        ]
+      },
+      {
+        "kana": "ヨ",
+        "romaji": "yo",
+        "group": "m_y_r_w",
+        "tricky": false,
+        "similar": [
+          "ユ",
+          "コ",
+          "エ",
+          "ミ",
+          "ロ"
+        ],
+        "mnemonic": "Un pastel de tres capas de \"yo\"gur.",
+        "mnemonicEn": "Three layers of \"yo\"gurt.",
+        "examples": [
+          {
+            "word": "ヨーグルト",
+            "romaji": "yooguruto",
+            "meaning": "Yogur",
+            "meaningEn": "Yogurt",
+            "icon": "🍦"
+          },
+          {
+            "word": "ヨット",
+            "romaji": "yotto",
+            "meaning": "Velero",
+            "meaningEn": "Sailboat",
+            "icon": "⛵"
+          },
+          {
+            "word": "ヨーロッパ",
+            "romaji": "yooroppa",
+            "meaning": "Europa",
+            "meaningEn": "Europe",
+            "icon": "🇪🇺"
+          },
+          {
+            "word": "ヨガ",
+            "romaji": "yoga",
+            "meaning": "Yoga",
+            "meaningEn": "Yoga",
+            "icon": "🧘"
+          },
+          {
+            "word": "ヨーヨー",
+            "romaji": "yooyoo",
+            "meaning": "Yoyó",
+            "meaningEn": "Yo-yo",
+            "icon": "🪀"
+          }
+        ]
+      },
+      {
+        "kana": "ラ",
+        "romaji": "ra",
+        "group": "m_y_r_w",
+        "tricky": false,
+        "similar": [
+          "フ",
+          "ワ",
+          "ウ",
+          "ク",
+          "ヲ"
+        ],
+        "mnemonic": "La antena de una \"ra\"dio: una raya sobre un pequeño tejado.",
+        "mnemonicEn": "The antenna of a \"ra\"dio: a bar on top of a little roof.",
+        "examples": [
+          {
+            "word": "ラジオ",
+            "romaji": "rajio",
+            "meaning": "Radio",
+            "meaningEn": "Radio",
+            "icon": "📻"
+          },
+          {
+            "word": "ラーメン",
+            "romaji": "raamen",
+            "meaning": "Ramen",
+            "meaningEn": "Ramen",
+            "icon": "🍜"
+          },
+          {
+            "word": "ライオン",
+            "romaji": "raion",
+            "meaning": "León",
+            "meaningEn": "Lion",
+            "icon": "🦁"
+          },
+          {
+            "word": "ラケット",
+            "romaji": "raketto",
+            "meaning": "Raqueta",
+            "meaningEn": "Racket",
+            "icon": "🎾"
+          },
+          {
+            "word": "ランチ",
+            "romaji": "ranchi",
+            "meaning": "Almuerzo",
+            "meaningEn": "Lunch",
+            "icon": "🍱"
+          }
+        ]
+      },
+      {
+        "kana": "リ",
+        "romaji": "ri",
+        "group": "m_y_r_w",
+        "tricky": false,
+        "similar": [
+          "ソ",
+          "ン",
+          "ノ",
+          "ツ",
+          "シ"
+        ],
+        "mnemonic": "Dos juncos rectos junto al \"ri\"o.",
+        "mnemonicEn": "Two straight reeds beside a \"ri\"ver.",
+        "examples": [
+          {
+            "word": "リボン",
+            "romaji": "ribon",
+            "meaning": "Lazo / Cinta",
+            "meaningEn": "Ribbon",
+            "icon": "🎀"
+          },
+          {
+            "word": "リモコン",
+            "romaji": "rimokon",
+            "meaning": "Control remoto",
+            "meaningEn": "Remote control",
+            "icon": "📺"
+          },
+          {
+            "word": "リス",
+            "romaji": "risu",
+            "meaning": "Ardilla",
+            "meaningEn": "Squirrel",
+            "icon": "🐿️"
+          },
+          {
+            "word": "リンク",
+            "romaji": "rinku",
+            "meaning": "Enlace",
+            "meaningEn": "Link",
+            "icon": "🔗"
+          },
+          {
+            "word": "リンゴ",
+            "romaji": "ringo",
+            "meaning": "Manzana",
+            "meaningEn": "Apple",
+            "icon": "🍎"
+          }
+        ]
+      },
+      {
+        "kana": "ル",
+        "romaji": "ru",
+        "group": "m_y_r_w",
+        "tricky": false,
+        "similar": [
+          "ハ",
+          "レ",
+          "ノ",
+          "ソ",
+          "ン"
+        ],
+        "mnemonic": "Un corredor (\"ru\"nner) dando una gran zancada con una pierna larga.",
+        "mnemonicEn": "A \"ru\"nner mid-stride with one long leg.",
+        "examples": [
+          {
+            "word": "ルール",
+            "romaji": "ruuru",
+            "meaning": "Regla",
+            "meaningEn": "Rule",
+            "icon": "📏"
+          },
+          {
+            "word": "ルビー",
+            "romaji": "rubii",
+            "meaning": "Rubí",
+            "meaningEn": "Ruby",
+            "icon": "💎"
+          },
+          {
+            "word": "ルーム",
+            "romaji": "ruumu",
+            "meaning": "Habitación",
+            "meaningEn": "Room",
+            "icon": "🛏️"
+          },
+          {
+            "word": "ルート",
+            "romaji": "ruuto",
+            "meaning": "Ruta / Raíz",
+            "meaningEn": "Route / Root",
+            "icon": "🛣️"
+          }
+        ]
+      },
+      {
+        "kana": "レ",
+        "romaji": "re",
+        "group": "m_y_r_w",
+        "tricky": false,
+        "similar": [
+          "ヒ",
+          "ト",
+          "ン",
+          "ノ",
+          "ル"
+        ],
+        "mnemonic": "Una \"L\" ladeada: una \"re\"gla en ángulo.",
+        "mnemonicEn": "A tilted \"L\", like a bent \"re\"ctangular ruler.",
+        "examples": [
+          {
+            "word": "レストラン",
+            "romaji": "resutoran",
+            "meaning": "Restaurante",
+            "meaningEn": "Restaurant",
+            "icon": "🍽️"
+          },
+          {
+            "word": "レモン",
+            "romaji": "remon",
+            "meaning": "Limón",
+            "meaningEn": "Lemon",
+            "icon": "🍋"
+          },
+          {
+            "word": "レシート",
+            "romaji": "reshiito",
+            "meaning": "Recibo",
+            "meaningEn": "Receipt",
+            "icon": "🧾"
+          },
+          {
+            "word": "レター",
+            "romaji": "retaa",
+            "meaning": "Carta",
+            "meaningEn": "Letter",
+            "icon": "✉️"
+          },
+          {
+            "word": "レコード",
+            "romaji": "rekoodo",
+            "meaning": "Disco",
+            "meaningEn": "Record",
+            "icon": "💿"
+          }
+        ]
+      },
+      {
+        "kana": "ロ",
+        "romaji": "ro",
+        "group": "m_y_r_w",
+        "tricky": false,
+        "similar": [
+          "コ",
+          "ヨ",
+          "ニ",
+          "エ",
+          "口"
+        ],
+        "mnemonic": "Un cuadrado cerrado: la cabeza cuadrada de un \"ro\"bot.",
+        "mnemonicEn": "A closed square: the boxy head of a \"ro\"bot.",
+        "examples": [
+          {
+            "word": "ロボット",
+            "romaji": "robotto",
+            "meaning": "Robot",
+            "meaningEn": "Robot",
+            "icon": "🤖"
+          },
+          {
+            "word": "ロケット",
+            "romaji": "roketto",
+            "meaning": "Cohete",
+            "meaningEn": "Rocket",
+            "icon": "🚀"
+          },
+          {
+            "word": "ロビー",
+            "romaji": "robii",
+            "meaning": "Vestíbulo",
+            "meaningEn": "Lobby",
+            "icon": "🛎️"
+          },
+          {
+            "word": "ロック",
+            "romaji": "rokku",
+            "meaning": "Rock / Cerradura",
+            "meaningEn": "Rock / Lock",
+            "icon": "🎸"
+          },
+          {
+            "word": "ローマ",
+            "romaji": "rooma",
+            "meaning": "Roma",
+            "meaningEn": "Rome",
+            "icon": "🏛️"
+          }
+        ]
+      },
+      {
+        "kana": "ワ",
+        "romaji": "wa",
+        "group": "m_y_r_w",
+        "tricky": true,
+        "similar": [
+          "ウ",
+          "フ",
+          "ク",
+          "ラ",
+          "ヲ"
+        ],
+        "mnemonic": "Un vaso (\"wa\"-so) invertido con una tapa encima.",
+        "mnemonicEn": "A \"wa\"ter glass with a lid on top.",
+        "examples": [
+          {
+            "word": "ワイン",
+            "romaji": "wain",
+            "meaning": "Vino",
+            "meaningEn": "Wine",
+            "icon": "🍷"
+          },
+          {
+            "word": "ワイファイ",
+            "romaji": "waifai",
+            "meaning": "Wi-Fi",
+            "meaningEn": "Wi-Fi",
+            "icon": "📶"
+          },
+          {
+            "word": "ワンピース",
+            "romaji": "wanpiisu",
+            "meaning": "Vestido",
+            "meaningEn": "One-piece dress",
+            "icon": "👗"
+          },
+          {
+            "word": "ワールド",
+            "romaji": "waarudo",
+            "meaning": "Mundo",
+            "meaningEn": "World",
+            "icon": "🌍"
+          },
+          {
+            "word": "ワニ",
+            "romaji": "wani",
+            "meaning": "Cocodrilo",
+            "meaningEn": "Crocodile",
+            "icon": "🐊"
+          }
+        ]
+      },
+      {
+        "kana": "ヲ",
+        "romaji": "wo",
+        "group": "m_y_r_w",
+        "tricky": false,
+        "similar": [
+          "ワ",
+          "ヨ",
+          "ウ",
+          "フ",
+          "ラ"
+        ],
+        "mnemonic": "Casi no se usa: parece un ヨ con un palo, \"wo\" de \"wo\"w.",
+        "mnemonicEn": "Rarely used: looks like ヨ with a stick, \"wo\" as in \"wo\"w.",
+        "examples": [
+          {
+            "word": "ヲタク",
+            "romaji": "wotaku",
+            "meaning": "Fan obsesivo (variante de オタク)",
+            "meaningEn": "Obsessive fan (variant of オタク)",
+            "icon": "🎮"
+          },
+          {
+            "word": "ヲタ",
+            "romaji": "wota",
+            "meaning": "Fan (abreviatura)",
+            "meaningEn": "Fan (short form)",
+            "icon": "🎤"
+          }
+        ]
+      },
+      {
+        "kana": "ン",
+        "romaji": "n",
+        "group": "m_y_r_w",
+        "tricky": true,
+        "similar": [
+          "ソ",
+          "シ",
+          "ツ",
+          "リ",
+          "ノ"
+        ],
+        "mnemonic": "Una \"N\" apurada: ン se acuesta (trazos casi horizontales) y ソ se queda de pie.",
+        "mnemonicEn": "A hurried \"N\": ン lies flat (nearly horizontal strokes) while ソ stands up.",
+        "examples": [
+          {
+            "word": "パン",
+            "romaji": "pan",
+            "meaning": "Pan",
+            "meaningEn": "Bread",
+            "icon": "🍞"
+          },
+          {
+            "word": "ペン",
+            "romaji": "pen",
+            "meaning": "Bolígrafo",
+            "meaningEn": "Pen",
+            "icon": "🖊️"
+          },
+          {
+            "word": "ラーメン",
+            "romaji": "raamen",
+            "meaning": "Ramen",
+            "meaningEn": "Ramen",
+            "icon": "🍜"
+          },
+          {
+            "word": "ワイン",
+            "romaji": "wain",
+            "meaning": "Vino",
+            "meaningEn": "Wine",
+            "icon": "🍷"
+          },
+          {
+            "word": "ライオン",
+            "romaji": "raion",
+            "meaning": "León",
+            "meaningEn": "Lion",
+            "icon": "🦁"
+          }
+        ]
+      }
+    ];
+
+    /**
+     * TRADUCCIONES AL INGLÉS DE LOS DATOS (Hiragana y Kanji conservan el español como base)
+     */
+    const EN_DATA = {
+      "mnemonic": {
+        "あ": "Looks like an \"A\" with a rounded loop at the bottom.",
+        "い": "Two vertical strokes, like two \"i\"s standing side by side.",
+        "う": "Like a tilted ear listening to a long \"uuuh\".",
+        "え": "An exotic bird stretching its wings (\"e\" for exotic).",
+        "お": "Like \"あ\" but with a dot floating on the right (\"Oh!\").",
+        "か": "A sharp blade slicing (\"ka-tana\") with a spark beside it.",
+        "き": "An antique key with two teeth (\"ki\" sounds like \"key\").",
+        "く": "The open beak of a cuckoo bird (\"ku-ku\").",
+        "け": "A wooden keg with its lid and base.",
+        "こ": "Two parallel lines like two koi fish swimming together.",
+        "さ": "Like \"き\" but with only one horizontal crossbar.",
+        "し": "A fishhook sinking into the water (\"fi-shi-ng\").",
+        "す": "A noodle curling around a chopstick (\"su-shi\").",
+        "せ": "A mouth exclaiming \"Se-nsational!\".",
+        "そ": "A zig-zag stitch of thread (\"sew\").",
+        "た": "Clearly looks like a \"t\" and an \"a\" side by side.",
+        "ち": "A cheerful number 5 with a big chin (\"chi\" ~ \"chin\").",
+        "つ": "A huge tsunami wave curling to the right.",
+        "て": "The palm of an outstretched hand (\"te\" means hand).",
+        "と": "A thorn stuck in your toe (\"to\" ~ \"toe\").",
+        "な": "A cross with a knot on the right (\"na\" as in \"nautical knot\").",
+        "に": "A knee (\"ni\" ~ \"knee\") with two lines beside it.",
+        "ぬ": "Like \"め\" but ending in an extra loop, like a noodle (\"nu\" ~ \"noo-dle\").",
+        "ね": "A cat (\"ne-ko\") curling its tail at the end.",
+        "の": "A circular \"NO\" sign.",
+        "は": "A vertical line and a looped \"h\" (\"ha-ha\").",
+        "ひ": "A big open smile laughing \"hee-hee-hee!\".",
+        "ふ": "Mount Fuji with clouds floating on both sides.",
+        "へ": "A pointed peak reaching up toward \"heaven\".",
+        "ほ": "Like \"は\" with a double roof: a two-story \"ho\"tel.",
+        "ま": "A mast with two horizontal bars (\"ma-st\").",
+        "み": "An elegant number 21 (\"mi\" = \"me\" at 21).",
+        "む": "A cow going \"Moo!\" with its tail raised.",
+        "め": "An eye (\"me\" means eye) without the extra loop of \"ぬ\".",
+        "も": "A fishhook with \"mo-re\" bait: more worms!",
+        "や": "A yak's head with its horns.",
+        "ゆ": "A fish swimming in circles in a hot spring (\"yu\" = hot water).",
+        "よ": "A yo-yo hanging from a finger.",
+        "ら": "A rabbit (\"ra-bbit\") sitting with its ears up.",
+        "り": "Two reeds swaying in a river (\"ri-ver\").",
+        "る": "Like \"ろ\" but ending in a curled loop below (\"ru\" ~ \"ruby\").",
+        "れ": "Like \"わ\" and \"ね\", but its tip flicks outward (\"re-bel\").",
+        "ろ": "An open number 3 without the loop of \"る\" (\"ro-bot\").",
+        "わ": "A round belly curving inward (\"wa-termelon\").",
+        "を": "An acrobat balancing (grammar particle \"wo/o\").",
+        "ん": "Identical to a lowercase cursive \"n\".",
+        "日": "A square window with a sunbeam crossing through the middle.",
+        "月": "A crescent moon with two clouds drifting across it.",
+        "水": "A central stream with water splashing out on both sides.",
+        "火": "A person (人) with sparks flying off the sides: fire!",
+        "木": "A vertical trunk, horizontal branches and roots spreading below.",
+        "山": "Three peaks of a mountain range, the tallest in the center.",
+        "川": "Three streams of water flowing between river banks.",
+        "雨": "A window with four raindrops falling from the sky.",
+        "花": "The grass radical on top (艹) and \"change\" below: a flower sprouting.",
+        "人": "A human silhouette walking in profile on two legs.",
+        "口": "An open square, literally a mouth saying \"Oh!\".",
+        "目": "An upright eye with two inner lines as the pupil.",
+        "耳": "The outline of a human ear with its inner folds.",
+        "手": "The fingers of an open hand with the palm facing down.",
+        "足": "A knee on top (口) and a leg stepping forward below.",
+        "子": "A swaddled baby with little arms stretched out.",
+        "女": "An elegant figure bowing gracefully.",
+        "男": "Strength (力) working in a rice field (田): a man.",
+        "大": "A person (人) stretching their arms wide: \"this big!\".",
+        "小": "Something tiny split into three little specks.",
+        "中": "An arrow piercing right through the center of a box.",
+        "上": "A sign pointing up above the ground line.",
+        "下": "A root hanging below the ground line.",
+        "本": "A tree (木) with a mark at its root: the origin of paper and books.",
+        "犬": "Like Big (大) but with an extra little ear or tail at the top right.",
+        "学": "A child (子) under a roof with sparks of knowledge above.",
+        "生": "A plant sprouting strongly out of the soil.",
+        "一": "A single horizontal stroke: the number 1.",
+        "二": "Two parallel horizontal strokes: the number 2.",
+        "三": "Three stacked horizontal lines: the number 3.",
+        "円": "A round, shiny coin: the Japanese yen (¥).",
+        "食": "A roof over a bowl of rice: mealtime.",
+        "飲": "The food radical on the left and a person opening their mouth to drink.",
+        "車": "A cart seen from above with its central axle and two wheels.",
+        "電": "Rain clouds (雨) on top and a lightning bolt below.",
+        "国": "A precious jewel (玉) protected inside square borders."
+      },
+      "kanji": {
+        "Sol / Día": "Sun / Day",
+        "Luna / Mes": "Moon / Month",
+        "Agua": "Water",
+        "Fuego": "Fire",
+        "Árbol / Madera": "Tree / Wood",
+        "Montaña": "Mountain",
+        "Río": "River",
+        "Lluvia": "Rain",
+        "Flor": "Flower",
+        "Persona": "Person",
+        "Boca": "Mouth",
+        "Ojo": "Eye",
+        "Oreja / Oído": "Ear / Hearing",
+        "Mano": "Hand",
+        "Pie / Pierna / Bastar": "Foot / Leg / Suffice",
+        "Niño / Hijo": "Child",
+        "Mujer": "Woman",
+        "Hombre": "Man",
+        "Grande": "Big",
+        "Pequeño": "Small",
+        "Centro / Dentro": "Middle / Inside",
+        "Arriba / Subir": "Up / Above",
+        "Abajo / Bajar": "Down / Below",
+        "Libro / Origen": "Book / Origin",
+        "Perro": "Dog",
+        "Estudiar / Ciencia": "Study / Science",
+        "Vida / Nacer": "Life / Be born",
+        "Uno (1)": "One (1)",
+        "Dos (2)": "Two (2)",
+        "Tres (3)": "Three (3)",
+        "Yen / Círculo": "Yen / Circle",
+        "Comer / Comida": "Eat / Food",
+        "Beber": "Drink",
+        "Coche / Rueda": "Car / Wheel",
+        "Electricidad": "Electricity",
+        "País": "Country"
+      },
+      "meaning": {
+        "Lluvia / Caramelo": "Rain / Candy",
+        "Mañana (amanecer)": "Morning (dawn)",
+        "Azul": "Blue",
+        "Cabeza": "Head",
+        "Rojo": "Red",
+        "Pie / Pierna": "Foot / Leg",
+        "Perro": "Dog",
+        "Casa": "House",
+        "Silla": "Chair",
+        "Fresa": "Strawberry",
+        "Estanque": "Pond",
+        "Médico": "Doctor",
+        "Mar": "Sea",
+        "Canción": "Song",
+        "Vaca": "Cow",
+        "Arriba": "Up / Above",
+        "Conejo": "Rabbit",
+        "Caballo": "Horse",
+        "Estación de tren": "Train station",
+        "Lápiz": "Pencil",
+        "Rostro sonriente": "Smiling face",
+        "Libro ilustrado": "Picture book",
+        "Camarón": "Shrimp",
+        "Té verde": "Green tea",
+        "Sonido": "Sound",
+        "Bola de arroz": "Rice ball",
+        "Cielo": "Sky",
+        "Lobo": "Wolf",
+        "Paraguas": "Umbrella",
+        "Río": "River",
+        "Tortuga": "Turtle",
+        "Viento": "Wind",
+        "Cangrejo": "Crab",
+        "Zorro": "Fox",
+        "Seta / Hongo": "Mushroom",
+        "Kimono": "Kimono",
+        "Norte": "North",
+        "Jirafa": "Giraffe",
+        "Nube / Araña": "Cloud / Spider",
+        "Coche / Auto": "Car",
+        "Boca": "Mouth",
+        "Zapatos": "Shoes",
+        "Oso": "Bear",
+        "Oruga": "Caterpillar",
+        "Paisaje": "Scenery",
+        "Hilo de lana": "Yarn",
+        "Reloj": "Clock / Watch",
+        "Niño / Niña": "Child",
+        "Voz": "Voice",
+        "Corazón / Espíritu": "Heart / Spirit",
+        "Gato": "Cat",
+        "Pulpo": "Octopus",
+        "Flor de cerezo": "Cherry blossom",
+        "Pez / Pescado": "Fish",
+        "Mono": "Monkey",
+        "Azúcar": "Sugar",
+        "Frío (clima)": "Cold (weather)",
+        "Paseo / Caminata": "Walk / Stroll",
+        "Castillo / Blanco": "Castle / White",
+        "Isla": "Island",
+        "Sal": "Salt",
+        "Estrella": "Star",
+        "Periódico": "Newspaper",
+        "Trabajo": "Work / Job",
+        "Sushi": "Sushi",
+        "Sandía": "Watermelon",
+        "Gorrión": "Sparrow",
+        "Gustar / Favorito": "To like / Favorite",
+        "Arena": "Sand",
+        "Mundo": "World",
+        "Maestro / Profesor": "Teacher",
+        "Cigarra": "Cicada",
+        "Espalda": "Back",
+        "Estrecho / Angosto": "Narrow",
+        "Asiento / Tos": "Seat / Cough",
+        "Afuera / Exterior": "Outside",
+        "Fideos de trigo sarraceno": "Buckwheat noodles",
+        "Mentira": "Lie",
+        "Limpieza": "Cleaning",
+        "Abuelo": "Grandfather",
+        "Huevo": "Egg",
+        "Bambú": "Bamboo",
+        "Sol": "Sun",
+        "Pulpo / Cometa": "Octopus / Kite",
+        "Comer": "To eat",
+        "Alto / Caro": "Tall / Expensive",
+        "Mapa": "Map",
+        "Fuerza / Poder": "Strength / Power",
+        "Pequeño": "Small",
+        "Padre": "Father",
+        "Metro / Subterráneo": "Subway",
+        "Luna": "Moon",
+        "Escritorio": "Desk",
+        "Grulla": "Crane",
+        "Verano": "Summer",
+        "Fuerte": "Strong",
+        "Frío (al tacto)": "Cold (to the touch)",
+        "Carta": "Letter",
+        "Clima / Tiempo": "Weather",
+        "Templo budista": "Buddhist temple",
+        "Guantes": "Gloves",
+        "Ángel": "Angel",
+        "Ayudar": "To help",
+        "Pájaro / Ave": "Bird",
+        "Amigo": "Friend",
+        "Tigre": "Tiger",
+        "Lejano": "Far away",
+        "Puerta": "Door",
+        "Nombre": "Name",
+        "Ola": "Wave",
+        "Flor / Nariz": "Flower / Nose",
+        "Largo": "Long",
+        "Berenjena": "Eggplant",
+        "Arcoíris": "Rainbow",
+        "Carne": "Meat",
+        "Jardín": "Garden",
+        "Zanahoria": "Carrot",
+        "Equipaje": "Luggage",
+        "Tela": "Cloth / Fabric",
+        "Pantano": "Swamp",
+        "Mojarse": "To get wet",
+        "Tibio": "Lukewarm",
+        "Seda": "Silk",
+        "Ratón": "Mouse",
+        "Tener sueño": "To be sleepy",
+        "Por favor": "Please",
+        "Dormir": "To sleep",
+        "Precio": "Price",
+        "Alga nori": "Nori seaweed",
+        "Bebida": "Drink",
+        "Divertido": "Fun",
+        "Beber": "To drink",
+        "Escalar / Subir": "To climb",
+        "Flor": "Flower",
+        "Palillos / Puente": "Chopsticks / Bridge",
+        "Primavera": "Spring",
+        "Paloma": "Dove / Pigeon",
+        "Madre": "Mother",
+        "Rápido / Temprano": "Fast / Early",
+        "Luz": "Light",
+        "Avión": "Airplane",
+        "Oveja": "Sheep",
+        "Mediodía": "Noon",
+        "Persona": "Person",
+        "Girasol": "Sunflower",
+        "Barco": "Ship",
+        "Invierno": "Winter",
+        "Globo": "Balloon",
+        "Tofu": "Tofu",
+        "Ropa": "Clothes",
+        "Profundo": "Deep",
+        "Habitación": "Room",
+        "Serpiente": "Snake",
+        "Paz": "Peace",
+        "Ombligo": "Belly button",
+        "Torpe / Sin habilidad": "Clumsy / Unskilled",
+        "Libro": "Book",
+        "Hueso": "Bone",
+        "Luciérnaga": "Firefly",
+        "Delgado / Fino": "Thin",
+        "Llama / Fuego": "Flame / Fire",
+        "Ventana": "Window",
+        "Almohada": "Pillow",
+        "Ciudad / Pueblo": "City / Town",
+        "Frijol / Judía": "Bean",
+        "Redondo": "Round",
+        "Agua": "Water",
+        "Oreja": "Ear",
+        "Camino": "Road / Path",
+        "Verde": "Green",
+        "Mandarina": "Mandarin orange",
+        "Insecto": "Insect",
+        "Aldea": "Village",
+        "Pecho": "Chest",
+        "Nube": "Cloud",
+        "Difícil": "Difficult",
+        "Hija": "Daughter",
+        "Gafas / Lentes": "Glasses",
+        "Lluvia": "Rain",
+        "Sueño": "Dream",
+        "Pez de arrozal": "Loach (rice-paddy fish)",
+        "Arroz crudo": "Raw rice",
+        "Durazno / Melocotón": "Peach",
+        "Bosque": "Forest",
+        "Pastel de arroz mochi": "Mochi rice cake",
+        "Problema / Pregunta": "Problem / Question",
+        "Montaña": "Mountain",
+        "Verduras": "Vegetables",
+        "Tejado": "Roof",
+        "Barato": "Cheap",
+        "Promesa": "Promise",
+        "Nieve": "Snow",
+        "Dedo": "Finger",
+        "Suelo / Piso": "Floor / Ground",
+        "Anillo": "Ring",
+        "Noche": "Night",
+        "Lado / Horizontal": "Side / Horizontal",
+        "Leer": "To read",
+        "Débil": "Weak",
+        "Reserva": "Reservation",
+        "León": "Lion",
+        "Garabato": "Scribble",
+        "Cerezo en flor": "Cherry tree in bloom",
+        "Próximo año": "Next year",
+        "Medusa": "Jellyfish",
+        "Manzana": "Apple",
+        "Ardilla": "Squirrel",
+        "Pájaro": "Bird",
+        "Cocina / Comida": "Cooking / Cuisine",
+        "Medicina": "Medicine",
+        "Ausencia": "Absence",
+        "Auto": "Car",
+        "Mirar / Ver": "To look / See",
+        "Rana / Regresar": "Frog / To return",
+        "Limón": "Lemon",
+        "Historia": "Story / History",
+        "Él": "He",
+        "Despejado / Soleado": "Clear / Sunny",
+        "Refrigerador": "Refrigerator",
+        "Práctica / Entrenamiento": "Practice / Training",
+        "Vela": "Candle",
+        "Negro": "Black",
+        "Blanco": "White",
+        "Corazón": "Heart",
+        "Bolsa": "Bag",
+        "Amplio / Espacioso": "Wide / Spacious",
+        "Cocodrilo": "Crocodile",
+        "Yo": "I / Me",
+        "Joven": "Young",
+        "Reír": "To laugh",
+        "Beber agua": "Drink water",
+        "Leer un libro": "Read a book",
+        "Comer comida": "Eat a meal",
+        "Escuchar música": "Listen to music",
+        "Pan": "Bread",
+        "Tren": "Train",
+        "Clima": "Weather",
+        "Aguas termales": "Hot spring",
+        "Japón (origen del sol)": "Japan (origin of the sun)",
+        "Domingo": "Sunday",
+        "Hoy": "Today",
+        "Todos los días": "Every day",
+        "Lunes": "Monday",
+        "Enero": "January",
+        "Este mes": "This month",
+        "Luna llena": "Full moon",
+        "Miércoles": "Wednesday",
+        "Agua fresca": "Fresh water",
+        "Natación": "Swimming",
+        "Agua corriente": "Tap water",
+        "Martes": "Tuesday",
+        "Volcán": "Volcano",
+        "Fuegos artificiales": "Fireworks",
+        "Incendio": "Fire (blaze)",
+        "Jueves": "Thursday",
+        "Luz entre los árboles": "Sunlight through the trees",
+        "Árbol gigante": "Giant tree",
+        "Espada de madera": "Wooden sword",
+        "Monte Fuji": "Mount Fuji",
+        "Montañismo": "Mountain climbing",
+        "Sendero de montaña": "Mountain trail",
+        "Arroyo": "Stream",
+        "Desembocadura de río": "River mouth",
+        "Vía Láctea (río celestial)": "Milky Way (heavenly river)",
+        "Orilla del río": "Riverbank",
+        "Lluvia fuerte / Tormenta": "Heavy rain / Storm",
+        "Clima lluvioso": "Rainy weather",
+        "Temporada de lluvias": "Rainy season",
+        "Llovizna": "Drizzle",
+        "Contemplar flores de cerezo": "Cherry blossom viewing",
+        "Floristería": "Flower shop",
+        "Arreglo floral japonés": "Japanese flower arranging",
+        "Persona japonesa": "Japanese person",
+        "Una persona / Solo": "One person / Alone",
+        "Adulto": "Adult",
+        "Popularidad": "Popularity",
+        "Entrada": "Entrance",
+        "Salida": "Exit",
+        "Población": "Population",
+        "Insulto / Hablar mal": "Insult / Bad-mouthing",
+        "Objetivo / Propósito": "Goal / Purpose",
+        "Despertador": "Alarm clock",
+        "El primero": "The first one",
+        "Destacar / Llamar la atención": "To stand out",
+        "Otorrinolaringología": "Otolaryngology (ENT)",
+        "Primera vez que lo oigo": "First time hearing it",
+        "Tapones para los oídos": "Earplugs",
+        "Oír cosas imaginarias": "Hearing things",
+        "Hábil / Bueno en algo": "Skilled / Good at something",
+        "Cantante": "Singer",
+        "Baño / Lavabo": "Restroom / Washroom",
+        "Excursión": "Excursion / Outing",
+        "Ser suficiente": "To be enough",
+        "Sonido de pasos": "Sound of footsteps",
+        "Un par de zapatos": "A pair of shoes",
+        "Chica / Niña": "Girl",
+        "Chico / Niño": "Boy",
+        "Sombrero / Gorra": "Hat / Cap",
+        "Mujer / Femenino": "Woman / Female",
+        "Ella / Novia": "She / Girlfriend",
+        "Chica joven": "Young girl",
+        "Reina": "Queen",
+        "Hombre / Masculino": "Man / Male",
+        "Hijo mayor": "Eldest son",
+        "Hombres y mujeres": "Men and women",
+        "Niño varón": "Boy (male child)",
+        "Universidad": "University",
+        "Grande": "Big",
+        "Importante / Valioso": "Important / Valuable",
+        "Torneo / Convención": "Tournament / Convention",
+        "Escuela primaria": "Elementary school",
+        "Novela (libro)": "Novel",
+        "Pajarito": "Small bird",
+        "China": "China",
+        "Escuela secundaria": "Middle school",
+        "Todo el día": "All day",
+        "Centro / Corazón": "Center / Heart",
+        "Hábil / Experto": "Skilled / Expert",
+        "Azotea": "Rooftop",
+        "Subir": "To go up",
+        "Mayor de edad": "Adult (of legal age)",
+        "Torpe / Sin práctica": "Clumsy / Out of practice",
+        "Calcetines": "Socks",
+        "Por favor (deme)": "Please (give me)",
+        "Japón": "Japan",
+        "Librería": "Bookstore",
+        "Verdad / Realmente": "Truth / Really",
+        "Cachorro": "Puppy",
+        "Perro guardián": "Guard dog",
+        "Perro guía": "Guide dog",
+        "Perro callejero": "Stray dog",
+        "Estudiante": "Student",
+        "Escuela": "School",
+        "Ciencia": "Science",
+        "Cumpleaños": "Birthday",
+        "Vida cotidiana": "Daily life",
+        "Una persona": "One person",
+        "Número uno / El mejor": "Number one / The best",
+        "Primer día del mes": "First day of the month",
+        "Dos personas / Pareja": "Two people / Couple",
+        "Febrero": "February",
+        "20 años de edad": "20 years old",
+        "Segundo piso": "Second floor",
+        "Marzo": "March",
+        "Tres personas": "Three people",
+        "Triángulo": "Triangle",
+        "Día 3 del mes": "3rd day of the month",
+        "100 yenes": "100 yen",
+        "1,000 yenes": "1,000 yen",
+        "10,000 yenes": "10,000 yen",
+        "Yen fuerte": "Strong yen",
+        "Comida": "Food",
+        "Desayuno": "Breakfast",
+        "Comedor / Cafetería": "Dining hall / Cafeteria",
+        "Restaurante": "Restaurant",
+        "Barra libre": "All-you-can-eat",
+        "Tren eléctrico": "Electric train",
+        "Automóvil": "Automobile",
+        "Bicicleta": "Bicycle",
+        "Estacionamiento": "Parking lot",
+        "Teléfono": "Telephone",
+        "Electricidad / Luz": "Electricity / Light",
+        "Batería / Pila": "Battery",
+        "País extranjero": "Foreign country",
+        "Extranjero": "Foreigner",
+        "Idioma nacional": "National language"
+      }
+    };
+
+    /**
+     * INTERNACIONALIZACIÓN (ES / EN)
+     * - Textos estáticos del HTML: el español es la base y STATIC_EN los traduce (applyStaticLang).
+     * - Textos dinámicos: I18N + t(clave, ...args).
+     * - Datos: tMeaning / tMnemonic / dispRomaji.
+     */
+    const LANG_KEY = 'kanaQuestLang';
+    function detectLang() {
+      try {
+        const saved = localStorage.getItem(LANG_KEY);
+        if (saved === 'es' || saved === 'en') return saved;
+      } catch (e) { /* almacenamiento no disponible */ }
+      return String(navigator.language || 'es').toLowerCase().startsWith('es') ? 'es' : 'en';
+    }
+    let LANG = detectLang();
+
+    const I18N = {
+      es: {
+        docTitle: 'Kana Quest — Dojo de Hiragana, Katakana y Kanji',
+        dojoTotal: 'Dojo Total',
+        promptKana: (s) => `👁️ ¿Cómo se pronuncia este ${s}?`,
+        promptMeaning: (s) => `👁️ ¿Qué significa este ${s}?`,
+        promptFill: (s) => `🧩 ¿Qué ${s} completa la palabra?`,
+        promptAudio: (s) => `🎧 Escucha e identifica el ${s}`,
+        subKana: 'Identifica su lectura en romaji',
+        subKanji: (r) => `Identifica su significado · Lecturas: ${r}`,
+        subAudio: 'Toca el altavoz para repetir el sonido',
+        subFillKana: 'Elige el carácter que completa la palabra',
+        subFillKanji: (r) => `Elige el Kanji correcto (${r})`,
+        pool: (n, total) => `Mostrando ${n} de ${total} candidatas barajadas`,
+        poolMobile: (n, total) => `${n} de ${total} opc.`,
+        exReading: (r) => `Lectura: ${r}`,
+        exSound: (r) => `Sonido: ${r}`,
+        exMeaning: 'Significado:',
+        exCount: (n) => `${n} palabras ejemplo · Toca "Otra palabra" para variar`,
+        resStreak: (s, p) => `¡Racha x${s}! (+${p} pts)`,
+        resCorrect: (p) => `¡Correcto! (+${p} pts)`,
+        resTimeout: (k, r) => `¡Tiempo agotado! Era "${k}" (${r})`,
+        resWrong: (k, r) => `Era "${k}" (${r})`,
+        resHint: (m) => `Pista visual: ${m}`,
+        nextQuestion: 'Siguiente pregunta',
+        seeSummary: 'Ver resumen de ronda',
+        ranks: ['Aprendiz', 'Viajero', 'Escriba', 'Samurái', 'Maestro Kana'],
+        level: (l, r) => `Nivel ${l} · ${r}`,
+        reviewMisses: (n) => `🎯 Repasar ${n} fallos`,
+        dexTitle: (s) => `📖 Kana-Dex (${s})`,
+        dexHint: 'Selecciona un kana arriba para inspeccionar su truco visual y su banco de palabras.'
+      },
+      en: {
+        docTitle: 'Kana Quest — Hiragana, Katakana & Kanji Dojo',
+        dojoTotal: 'Total Dojo',
+        promptKana: (s) => `👁️ How is this ${s} pronounced?`,
+        promptMeaning: (s) => `👁️ What does this ${s} mean?`,
+        promptFill: (s) => `🧩 Which ${s} completes the word?`,
+        promptAudio: (s) => `🎧 Listen and identify the ${s}`,
+        subKana: 'Identify its reading in romaji',
+        subKanji: (r) => `Identify its meaning · Readings: ${r}`,
+        subAudio: 'Tap the speaker to hear the sound again',
+        subFillKana: 'Pick the character that completes the word',
+        subFillKanji: (r) => `Pick the correct Kanji (${r})`,
+        pool: (n, total) => `Showing ${n} of ${total} shuffled candidates`,
+        poolMobile: (n, total) => `${n} of ${total} opts.`,
+        exReading: (r) => `Reading: ${r}`,
+        exSound: (r) => `Sound: ${r}`,
+        exMeaning: 'Meaning:',
+        exCount: (n) => `${n} example words · Tap "Another word" to switch`,
+        resStreak: (s, p) => `Streak x${s}! (+${p} pts)`,
+        resCorrect: (p) => `Correct! (+${p} pts)`,
+        resTimeout: (k, r) => `Time's up! It was "${k}" (${r})`,
+        resWrong: (k, r) => `It was "${k}" (${r})`,
+        resHint: (m) => `Visual hint: ${m}`,
+        nextQuestion: 'Next question',
+        seeSummary: 'See round summary',
+        ranks: ['Apprentice', 'Traveler', 'Scribe', 'Samurai', 'Kana Master'],
+        level: (l, r) => `Level ${l} · ${r}`,
+        reviewMisses: (n) => `🎯 Review ${n} misses`,
+        dexTitle: (s) => `📖 Kana-Dex (${s})`,
+        dexHint: 'Select a kana above to inspect its visual trick and its word bank.'
+      }
+    };
+
+    function t(key, ...args) {
+      const v = (I18N[LANG] && I18N[LANG][key] !== undefined) ? I18N[LANG][key] : I18N.es[key];
+      return typeof v === 'function' ? v(...args) : v;
+    }
+
+    // Textos estáticos del HTML (clave = texto en español recortado)
+    const STATIC_EN = {
+      'Repaso inteligente & palabras vivas': 'Smart review & living words',
+      'Cambiar entre Hiragana y Katakana': 'Switch between Hiragana and Katakana',
+      'Racha actual': 'Current streak',
+      'Puntos': 'Points',
+      'Configurar banco y opciones': 'Configure bank and options',
+      'Activar o silenciar sonido': 'Turn sound on or off',
+      'Activar/Silenciar efectos': 'Turn effects on/off',
+      'Descargar juego HTML': 'Download HTML game',
+      'Descargar juego completo en HTML': 'Download the complete game as HTML',
+      'Descargar': 'Download',
+      'Alternar tema oscuro y claro': 'Toggle dark and light theme',
+      'Alternar tema oscuro/claro': 'Toggle dark/light theme',
+      '1. Límite de opciones visibles': '1. Visible options limit',
+      'De un banco amplio de candidatas, cuántas aparecen barajadas:': 'From a wide pool of candidates, how many show up shuffled:',
+      '3 opc.': '3 opts.', '4 opc.': '4 opts.', '6 opc.': '6 opts.',
+      '2. Modalidad de Pregunta': '2. Question mode',
+      '👁️ Kana → Sonido': '👁️ Kana → Sound',
+      '🧩 Completa palabra': '🧩 Complete the word',
+      '🎧 Solo Audio': '🎧 Audio only',
+      '🎲 Mixto Total': '🎲 Full mix',
+      '3. Grupo & Reglas Extra': '3. Group & extra rules',
+      'Todos los caracteres (46 básicos)': 'All characters (46 basic)',
+      'Vocales + Filas K y S (15 kanas)': 'Vowels + K and S rows (15 kana)',
+      'Filas T, N y H (15 kanas)': 'T, N and H rows (15 kana)',
+      'Filas M, Y, R y W (16 kanas)': 'M, Y, R and W rows (16 kana)',
+      '⚠️ Kanas "gemelos" (シ/ツ, ソ/ン, ぬ/め...)': '⚠️ "Twin" kana (シ/ツ, ソ/ン, ぬ/め...)',
+      '🎯 Solo mis kanas difíciles (Repaso)': '🎯 Only my tough kana (Review)',
+      'Distractoras inteligentes (parecido visual)': 'Smart distractors (visual lookalikes)',
+      '⚡ Modo Relámpago (10s por pregunta)': '⚡ Blitz mode (10s per question)',
+      '🎌 Elige tu camino de entrenamiento': '🎌 Choose your training path',
+      '¿Qué silabario quieres practicar hoy?': 'Which script do you want to practice today?',
+      'Cada sistema incluye sus caracteres esenciales, distractoras visualmente parecidas barajadas y cientos de ejemplos reales con asociaciones visuales.':
+        'Each system includes its essential characters, shuffled look-alike distractors and hundreds of real examples with visual associations.',
+      '46 kanas': '46 kana',
+      'Silabario curvo para palabras nativas japonesas y gramática (': 'Curvy script for native Japanese words and grammar (',
+      'Entrenar Hiragana': 'Train Hiragana',
+      'Silabario angular para préstamos, comida internacional y tecnología (': 'Angular script for loanwords, international food and technology (',
+      'Entrenar Katakana': 'Train Katakana',
+      '36 kanjis N5': '36 N5 kanji',
+      'Kanji Esencial': 'Essential Kanji',
+      'Ideogramas clave por significado y contexto en palabras reales (': 'Key ideograms by meaning and context in real words (',
+      'Entrenar Kanji': 'Train Kanji',
+      '128 total': '128 total',
+      'Dojo Total': 'Total Dojo',
+      'Combina Hiragana, Katakana y Kanji en una sola sesión dinámica de dominio completo.': 'Combine Hiragana, Katakana and Kanji in a single dynamic session of full mastery.',
+      'Desafío Total': 'Total Challenge',
+      'Vidas restantes': 'Lives remaining',
+      'Repaso espaciado activo para este carácter': 'Spaced review active for this character',
+      '🎯 Repaso': '🎯 Review',
+      'Descartar opciones incorrectas': 'Discard wrong options',
+      'Descartar (': 'Discard (',
+      'Escuchar pronunciación': 'Listen to pronunciation',
+      'Ejemplo en palabra': 'Example in a word',
+      'Mostrar otra palabra ejemplo al azar': 'Show another random example word',
+      'Otra palabra': 'Another word',
+      'Oír palabra': 'Hear word',
+      'Elige la respuesta correcta': 'Choose the correct answer',
+      '(Teclas 1–': '(Keys 1–',
+      'Siguiente pregunta': 'Next question',
+      '¡Entrenamiento completado!': 'Training complete!',
+      'Los caracteres que fallaste quedaron guardados en tu lista de repaso inteligente.': 'The characters you missed were saved to your smart review list.',
+      'Mejor Racha': 'Best streak',
+      'Precisión': 'Accuracy',
+      '🔄 Nueva ronda completa': '🔄 New full round',
+      '🎯 Repasar mis fallos': '🎯 Review my misses',
+      'Verde = Dominado': 'Green = Mastered',
+      'Toca cualquier carácter para oírlo y ver todas sus palabras ejemplo.': 'Tap any character to hear it and see all its example words.'
+    };
+
+    const _staticOrig = new WeakMap();
+    const _attrOrig = new WeakMap();
+    function applyStaticLang(lang = LANG) {
+      const dict = lang === 'en' ? STATIC_EN : null;
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        const parent = node.parentElement;
+        if (!parent || parent.tagName === 'SCRIPT' || parent.tagName === 'STYLE') continue;
+        if (!_staticOrig.has(node)) _staticOrig.set(node, node.nodeValue);
+        const orig = _staticOrig.get(node);
+        const key = orig.trim();
+        if (!key || !STATIC_EN[key]) continue;
+        node.nodeValue = dict ? orig.replace(key, STATIC_EN[key]) : orig;
+      }
+      document.querySelectorAll('[title],[aria-label]').forEach(el => {
+        if (!_attrOrig.has(el)) {
+          _attrOrig.set(el, { title: el.getAttribute('title'), aria: el.getAttribute('aria-label') });
+        }
+        const o = _attrOrig.get(el);
+        if (o.title !== null && STATIC_EN[o.title]) el.setAttribute('title', dict ? STATIC_EN[o.title] : o.title);
+        if (o.aria !== null && STATIC_EN[o.aria]) el.setAttribute('aria-label', dict ? STATIC_EN[o.aria] : o.aria);
+      });
+    }
+
+    // Datos traducibles
+    function tMeaning(ex) {
+      if (LANG !== 'en') return ex.meaning;
+      return ex.meaningEn || EN_DATA.meaning[ex.meaning] || ex.meaning;
+    }
+    function tMnemonic(item) {
+      if (LANG !== 'en') return item.mnemonic;
+      return item.mnemonicEn || EN_DATA.mnemonic[item.kana] || item.mnemonic;
+    }
+    // Texto "romaji" mostrado: en Kanji es el significado principal (traducible)
+    function dispRomaji(item) {
+      if (LANG === 'en' && item.reading) return EN_DATA.kanji[item.romaji] || item.romaji;
+      return item.romaji;
+    }
+    function itemScript(item) {
+      if (item.reading) return 'kanji';
+      return /[\u30A0-\u30FF]/.test(item.kana) ? 'katakana' : 'hiragana';
+    }
+    function scriptLabel(key) {
+      return key === 'both' ? t('dojoTotal') : SCRIPT_META[key].label;
+    }
+
     // Etiquetas de script y acceso al banco activo
     const SCRIPT_META = {
       hiragana: { label: 'Hiragana', icon: 'あ', filename: 'kana-quest-hiragana-dojo.html' },
@@ -1615,7 +4652,9 @@
       currentOptions: [],
       answered: false,
       timerId: null,
-      timeLeftMs: 10000
+      timeLeftMs: 10000,
+      totalCandidates: 0,
+      lastOutcome: null
     };
 
     /**
@@ -1770,6 +4809,7 @@
 
     function buildQuestion() {
       stopQuestionTimer();
+      state.lastOutcome = null;
       const pool = getFilteredPool();
       const target = selectTargetWithSRS(pool);
 
@@ -1808,25 +4848,14 @@
 
       // Extraer (optionLimit - 1) distractoras y barajar con la correcta
       const chosenDistractors = shuffleArray(distractorCandidates).slice(0, state.optionLimit - 1);
-      const showKanaInOptions = state.currentModeResolved !== 'kana-to-romaji';
-
       const rawOptions = [
-        {
-          id: target.kana,
-          isCorrect: true,
-          label: showKanaInOptions ? target.kana : target.romaji,
-          sublabel: showKanaInOptions ? target.romaji : target.kana
-        },
-        ...chosenDistractors.map(d => ({
-          id: d.kana,
-          isCorrect: false,
-          label: showKanaInOptions ? d.kana : d.romaji,
-          sublabel: showKanaInOptions ? d.romaji : d.kana
-        }))
+        { id: target.kana, isCorrect: true, item: target },
+        ...chosenDistractors.map(d => ({ id: d.kana, isCorrect: false, item: d }))
       ];
 
       state.currentOptions = shuffleArray(rawOptions);
-      renderQuestion(distractorCandidates.length + 1);
+      state.totalCandidates = distractorCandidates.length + 1;
+      renderQuestion(state.totalCandidates);
       startQuestionTimer();
 
       // Si es modo Solo Audio, reproducir automáticamente el sonido
@@ -1863,19 +4892,19 @@
 
       const romajiBadge = document.getElementById('example-word-romaji');
       if (revealRomaji || state.answered) {
-        romajiBadge.textContent = `Lectura: ${ex.romaji}`;
+        romajiBadge.textContent = t('exReading', ex.romaji);
         romajiBadge.classList.remove('opacity-75');
       } else {
         const maskedRomaji = ex.romaji.replace(state.currentItem.romaji, '［ ＿ ］');
-        romajiBadge.textContent = `Sonido: ${maskedRomaji}`;
+        romajiBadge.textContent = t('exSound', maskedRomaji);
         romajiBadge.classList.add('opacity-75');
       }
 
       document.getElementById('example-word-meaning').innerHTML =
-        `Significado: <span class="text-amber-800 dark:text-amber-300">${ex.meaning}</span>`;
+        `${t('exMeaning')} <span class="text-amber-800 dark:text-amber-300">${tMeaning(ex)}</span>`;
 
       document.getElementById('example-counter-hint').textContent =
-        `${state.currentItem.examples.length} palabras ejemplo · Toca "Otra palabra" para variar`;
+        t('exCount', state.currentItem.examples.length);
     }
 
     function renderQuestion(totalCandidatesCount) {
@@ -1884,15 +4913,7 @@
       const isKanaToRomaji = mode === 'kana-to-romaji';
       const isAudioMode = mode === 'audio-listen';
 
-      // Etiquetas de modalidad y SRS
-      const scriptName = SCRIPT_META[state.scriptType].label;
-      const badgeMap = {
-        'kana-to-romaji': `👁️ ¿Cómo se pronuncia este ${scriptName}?`,
-        'word-fill': `🧩 ¿Qué ${scriptName} completa la palabra?`,
-        'audio-listen': `🎧 Escucha e identifica el ${scriptName}`
-      };
-      document.getElementById('prompt-badge').textContent = badgeMap[mode];
-
+      // Etiqueta SRS
       const srsBadge = document.getElementById('srs-badge');
       if ((state.weakKanas.get(item.kana) || 0) > 0) {
         srsBadge.classList.remove('hidden');
@@ -1900,37 +4921,23 @@
         srsBadge.classList.add('hidden');
       }
 
-      document.getElementById('pool-info-tag').textContent =
-        `Mostrando ${state.optionLimit} de ${totalCandidatesCount} candidatas barajadas`;
-      document.getElementById('mobile-pool-tag').textContent =
-        `${state.optionLimit} de ${totalCandidatesCount} opc.`;
-      document.getElementById('max-key-hint').textContent = state.optionLimit;
-
-      // Estímulo principal
+      // Estímulo principal (el texto según idioma lo completa renderQuestionTexts)
       const stimulusEl = document.getElementById('main-stimulus');
-      const subtextEl = document.getElementById('stimulus-subtext');
       const isKanjiItem = Boolean(item.reading);
 
       if (isKanaToRomaji) {
         stimulusEl.innerHTML = item.kana;
         stimulusEl.className = 'kana-font text-6xl sm:text-8xl font-black text-slate-900 dark:text-white tracking-tight select-none animate-float';
-        subtextEl.textContent = isKanjiItem
-          ? `Identifica su significado · Lecturas: ${item.reading}`
-          : 'Identifica su lectura en romaji';
       } else if (isAudioMode) {
         stimulusEl.innerHTML = `<button type="button" onclick="speakJapanese('${item.kana}')" class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-br from-rose-500 to-indigo-600 text-white flex items-center justify-center shadow-lg animate-pulse-glow active:scale-95 transition text-3xl sm:text-4xl">🔊</button>`;
         stimulusEl.className = 'select-none';
-        subtextEl.textContent = 'Toca el altavoz para repetir el sonido';
       } else {
-        stimulusEl.innerHTML = item.romaji;
         stimulusEl.className = isKanjiItem
           ? 'text-3xl sm:text-5xl font-black text-emerald-600 dark:text-emerald-400 tracking-tight select-none animate-float text-center px-2'
           : 'text-5xl sm:text-7xl font-black text-indigo-600 dark:text-indigo-400 tracking-tight select-none animate-float';
-        subtextEl.textContent = isKanjiItem
-          ? `Elige el Kanji correcto (${item.reading})`
-          : 'Elige el carácter que completa la palabra';
       }
 
+      renderQuestionTexts();
       renderExampleCard(false);
 
       // Cuadrícula adaptable de opciones
@@ -1949,7 +4956,8 @@
         btn.className = `option-card relative group min-h-[68px] sm:min-h-[84px] p-3.5 sm:p-5 rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/60 hover:border-rose-400 dark:hover:border-rose-500 hover:bg-white dark:hover:bg-slate-800 flex flex-col items-center justify-center shadow-sm cursor-pointer`;
 
         const keyHint = `<span class="hidden sm:inline absolute top-2 left-2.5 text-[10px] font-extrabold text-slate-400 dark:text-slate-500 group-hover:text-rose-500">${idx + 1}</span>`;
-        const isLongMeaning = isKanaToRomaji && opt.label.length > 6;
+        const optLabel = optText(opt).label;
+        const isLongMeaning = isKanaToRomaji && optLabel.length > 6;
         const mainTextClass = isKanaToRomaji
           ? (isLongMeaning
               ? 'text-base sm:text-xl font-extrabold text-slate-800 dark:text-slate-100 leading-tight text-center'
@@ -1958,7 +4966,7 @@
 
         btn.innerHTML = `
           ${keyHint}
-          <span class="${mainTextClass}">${opt.label}</span>
+          <span class="opt-main ${mainTextClass}">${optLabel}</span>
         `;
 
         btn.addEventListener('click', () => handleAnswer(idx));
@@ -1967,6 +4975,137 @@
 
       document.getElementById('post-answer-bar').classList.add('hidden');
       updateHintButtonState();
+    }
+
+    /**
+     * TEXTOS DINÁMICOS DE LA PREGUNTA (dependen del idioma)
+     */
+    function optText(opt) {
+      const showKana = state.currentModeResolved !== 'kana-to-romaji';
+      const it = opt.item;
+      return {
+        label: showKana ? it.kana : dispRomaji(it),
+        sublabel: showKana ? dispRomaji(it) : it.kana
+      };
+    }
+
+    function renderQuestionTexts() {
+      const item = state.currentItem;
+      const mode = state.currentModeResolved;
+      const isKanjiItem = Boolean(item.reading);
+      const sName = scriptLabel(itemScript(item));
+
+      let badge;
+      if (mode === 'kana-to-romaji') badge = isKanjiItem ? t('promptMeaning', sName) : t('promptKana', sName);
+      else if (mode === 'word-fill') badge = t('promptFill', sName);
+      else badge = t('promptAudio', sName);
+      document.getElementById('prompt-badge').textContent = badge;
+
+      document.getElementById('pool-info-tag').textContent = t('pool', state.optionLimit, state.totalCandidates);
+      document.getElementById('mobile-pool-tag').textContent = t('poolMobile', state.optionLimit, state.totalCandidates);
+      document.getElementById('max-key-hint').textContent = state.optionLimit;
+
+      const subtextEl = document.getElementById('stimulus-subtext');
+      if (mode === 'kana-to-romaji') {
+        subtextEl.textContent = isKanjiItem ? t('subKanji', item.reading) : t('subKana');
+      } else if (mode === 'audio-listen') {
+        subtextEl.textContent = t('subAudio');
+      } else {
+        document.getElementById('main-stimulus').innerHTML = dispRomaji(item);
+        subtextEl.textContent = isKanjiItem ? t('subFillKanji', item.reading) : t('subFillKana');
+      }
+    }
+
+    function refreshOptionTexts() {
+      document.querySelectorAll('#options-grid button').forEach((btn, idx) => {
+        const opt = state.currentOptions[idx];
+        if (!opt) return;
+        const { label, sublabel } = optText(opt);
+        const main = btn.querySelector('.opt-main');
+        if (main) main.textContent = label;
+        const sub = btn.querySelector('.opt-sub');
+        if (sub) sub.textContent = sublabel;
+      });
+    }
+
+    function renderResultTexts() {
+      const o = state.lastOutcome;
+      const item = state.currentItem;
+      if (!o || !item) return;
+      const r = dispRomaji(item);
+      let title;
+      if (o.kind === 'streak') title = t('resStreak', o.streak, o.pts);
+      else if (o.kind === 'correct') title = t('resCorrect', o.pts);
+      else if (o.kind === 'timeout') title = t('resTimeout', item.kana, r);
+      else title = t('resWrong', item.kana, r);
+      document.getElementById('result-title').textContent = title;
+      document.getElementById('result-detail').textContent = t('resHint', tMnemonic(item));
+      document.getElementById('next-question-btn').innerHTML = state.lives === 0
+        ? `<span>${t('seeSummary')}</span><span>🏁</span>`
+        : `<span>${t('nextQuestion')}</span><span>→</span>`;
+    }
+
+    function resetDexInspector() {
+      document.getElementById('dex-inspector').innerHTML =
+        `<div class="text-xs text-slate-500 dark:text-slate-400">${t('dexHint')}</div>`;
+    }
+
+    /**
+     * CAMBIO DE IDIOMA EN CALIENTE
+     */
+    function syncLangSwitchUI() {
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        const active = btn.dataset.lang === LANG;
+        btn.setAttribute('aria-pressed', String(active));
+        ['bg-rose-500', 'text-white'].forEach(c => btn.classList.toggle(c, active));
+        ['text-slate-600', 'dark:text-slate-300'].forEach(c => btn.classList.toggle(c, !active));
+      });
+    }
+
+    function refreshDynamicTexts() {
+      updateHud();
+      document.getElementById('header-script-pill').textContent = `${scriptLabel(state.scriptType)} ▾`;
+
+      const gameVisible = !document.getElementById('game-main-container').classList.contains('hidden');
+      if (gameVisible && state.currentItem) {
+        renderQuestionTexts();
+        renderExampleCard(state.answered);
+        refreshOptionTexts();
+        if (state.answered) renderResultTexts();
+      }
+      if (!document.getElementById('gameover-card').classList.contains('hidden') && state.weakKanas.size > 0) {
+        document.getElementById('practice-weak-btn').textContent = t('reviewMisses', state.weakKanas.size);
+      }
+      if (!document.getElementById('dex-modal').classList.contains('hidden')) {
+        renderKanaDex();
+        resetDexInspector();
+      }
+    }
+
+    function setLang(lang) {
+      if (lang !== 'es' && lang !== 'en') return;
+      LANG = lang;
+      try { localStorage.setItem(LANG_KEY, lang); } catch (e) { /* ignorar */ }
+      document.documentElement.lang = lang;
+      document.title = t('docTitle');
+      applyStaticLang();
+      syncLangSwitchUI();
+      refreshDynamicTexts();
+    }
+
+    /**
+     * Resalta los botones activos del panel de ajustes (límite, modalidad y grupo)
+     */
+    function syncSettingsUI() {
+      const on = ['bg-rose-500', 'border-rose-500', 'text-white'];
+      const off = ['bg-white', 'dark:bg-slate-900', 'border-slate-300', 'dark:border-slate-700', 'text-slate-700', 'dark:text-slate-200'];
+      const paint = (btn, active) => {
+        on.forEach(c => btn.classList.toggle(c, active));
+        off.forEach(c => btn.classList.toggle(c, !active));
+      };
+      document.querySelectorAll('.limit-btn').forEach(b => paint(b, Number(b.dataset.limit) === state.optionLimit));
+      document.querySelectorAll('.mode-btn').forEach(b => paint(b, b.dataset.mode === state.gameMode));
+      document.getElementById('group-filter').value = state.groupFilter;
     }
 
     function use5050Hint() {
@@ -2019,10 +5158,11 @@
           btn.classList.add('opacity-40');
         }
 
-        if (opt.sublabel) {
+        const subText = optText(opt).sublabel;
+        if (subText) {
           const sub = document.createElement('span');
-          sub.className = 'text-[11px] font-bold mt-1 opacity-80';
-          sub.textContent = opt.sublabel;
+          sub.className = 'opt-sub text-[11px] font-bold mt-1 opacity-80';
+          sub.textContent = subText;
           btn.appendChild(sub);
         }
       });
@@ -2066,8 +5206,7 @@
         setTimeout(() => streakBadge.classList.remove('scale-110'), 250);
 
         document.getElementById('result-emoji').textContent = state.streak >= 3 ? '🔥' : '🎉';
-        document.getElementById('result-title').textContent =
-          state.streak >= 3 ? `¡Racha x${state.streak}! (+${totalEarned} pts)` : `¡Correcto! (+${totalEarned} pts)`;
+        state.lastOutcome = { kind: state.streak >= 3 ? 'streak' : 'correct', streak: state.streak, pts: totalEarned };
       } else {
         playFx('wrong');
         state.streak = 0;
@@ -2078,23 +5217,17 @@
         state.weakKanas.set(state.currentItem.kana, Math.min(4, currentWeak + 2));
 
         document.getElementById('result-emoji').textContent = isTimeout ? '⏱️' : '💡';
-        document.getElementById('result-title').textContent = isTimeout
-          ? `¡Tiempo agotado! Era "${state.currentItem.kana}" (${state.currentItem.romaji})`
-          : `Era "${state.currentItem.kana}" (${state.currentItem.romaji})`;
+        state.lastOutcome = { kind: isTimeout ? 'timeout' : 'wrong' };
       }
 
       renderExampleCard(true);
       speakJapanese(state.currentExample.word);
 
       document.getElementById('post-answer-bar').classList.remove('hidden');
-      document.getElementById('result-detail').textContent = `Pista visual: ${state.currentItem.mnemonic}`;
+      renderResultTexts();
 
       updateHud();
 
-      const nextBtn = document.getElementById('next-question-btn');
-      nextBtn.innerHTML = state.lives === 0
-        ? `<span>Ver resumen de ronda</span><span>🏁</span>`
-        : `<span>Siguiente pregunta</span><span>→</span>`;
     }
 
     function updateHud() {
@@ -2104,9 +5237,9 @@
       document.getElementById('score-count').textContent = state.score;
       document.getElementById('mastered-badge').textContent = `${masteredInActive}/${activeBank.length}`;
 
-      const titles = ['Aprendiz', 'Viajero', 'Escriba', 'Samurái', 'Maestro Kana'];
+      const titles = t('ranks');
       const rankName = titles[Math.min(state.level - 1, titles.length - 1)];
-      document.getElementById('level-label').textContent = `Nivel ${state.level} · ${rankName}`;
+      document.getElementById('level-label').textContent = t('level', state.level, rankName);
       document.getElementById('xp-label').textContent = `${state.xp} / 100 XP`;
       document.getElementById('xp-bar').style.width = `${state.xp}%`;
 
@@ -2136,7 +5269,7 @@
       const weakBtn = document.getElementById('practice-weak-btn');
       if (state.weakKanas.size > 0) {
         weakBtn.classList.remove('hidden');
-        weakBtn.textContent = `🎯 Repasar ${state.weakKanas.size} fallos`;
+        weakBtn.textContent = t('reviewMisses', state.weakKanas.size);
       } else {
         weakBtn.classList.add('hidden');
       }
@@ -2168,7 +5301,7 @@
       const grid = document.getElementById('dex-grid');
       grid.innerHTML = '';
       const activeBank = getActiveBank();
-      document.getElementById('dex-modal-title').textContent = `📖 Kana-Dex (${SCRIPT_META[state.scriptType].label})`;
+      document.getElementById('dex-modal-title').textContent = t('dexTitle', scriptLabel(state.scriptType));
 
       activeBank.forEach(item => {
         const mastered = state.masteredKanas.has(item.kana);
@@ -2186,7 +5319,7 @@
         cell.innerHTML = `
           ${isWeak ? '<span class="absolute top-1 right-1.5 text-[9px]">🎯</span>' : ''}
           <span class="kana-font text-lg sm:text-xl font-black">${item.kana}</span>
-          <span class="text-[10px] font-bold opacity-75">${item.romaji}</span>
+          <span class="text-[10px] font-bold opacity-75">${dispRomaji(item)}</span>
         `;
 
         cell.addEventListener('click', () => {
@@ -2194,13 +5327,13 @@
           speakJapanese(item.kana);
           const inspector = document.getElementById('dex-inspector');
           const exHtml = item.examples
-            .map(e => `<button type="button" onclick="speakJapanese('${e.word}')" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-rose-400 text-xs font-bold flex items-center gap-1.5 transition"><span class="kana-font text-rose-500 text-sm">${e.word}</span><span>(${e.romaji}) — ${e.meaning}</span><span>🔈</span></button>`)
+            .map(e => `<button type="button" onclick="speakJapanese('${e.word}')" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-rose-400 text-xs font-bold flex items-center gap-1.5 transition"><span class="kana-font text-rose-500 text-sm">${e.word}</span><span>(${e.romaji}) — ${tMeaning(e)}</span><span>🔈</span></button>`)
             .join('');
 
           inspector.innerHTML = `
             <div class="w-full">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                <span class="font-extrabold text-xs sm:text-sm"><span class="kana-font text-xl text-rose-500 mr-1">${item.kana}</span> (${item.romaji}) · ${item.mnemonic}</span>
+                <span class="font-extrabold text-xs sm:text-sm"><span class="kana-font text-xl text-rose-500 mr-1">${item.kana}</span> (${dispRomaji(item)}) · ${tMnemonic(item)}</span>
               </div>
               <div class="flex flex-wrap gap-1.5">${exHtml}</div>
             </div>
@@ -2219,7 +5352,7 @@
       state.scriptType = scriptKey;
       const meta = SCRIPT_META[scriptKey];
       document.getElementById('header-script-icon').textContent = meta.icon;
-      document.getElementById('header-script-pill').textContent = `${meta.label} ▾`;
+      document.getElementById('header-script-pill').textContent = `${scriptLabel(scriptKey)} ▾`;
 
       document.getElementById('script-selection-screen').classList.add('hidden');
       document.getElementById('gameover-card').classList.add('hidden');
@@ -2247,6 +5380,18 @@
       // Asegurar tema oscuro activo al inicio
       document.documentElement.classList.toggle('dark', state.darkMode);
       document.getElementById('theme-icon').textContent = state.darkMode ? '☀️' : '🌙';
+
+      // Idioma (ES / EN)
+      document.documentElement.lang = LANG;
+      document.title = t('docTitle');
+      applyStaticLang();
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          playFx('click');
+          setLang(btn.dataset.lang);
+        });
+      });
+      syncLangSwitchUI();
 
       // Botones de selección de silabario (Pantalla inicial y barra superior)
       document.querySelectorAll('[data-select-script]').forEach(btn => {
@@ -2363,7 +5508,9 @@
       // Descargar archivo HTML autónomo
       document.getElementById('download-app-btn').addEventListener('click', () => {
         playFx('click');
+        applyStaticLang('es'); // guardar siempre la base en español
         const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        applyStaticLang(LANG);
         const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
