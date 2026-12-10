@@ -1,0 +1,2412 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kana Quest — Hiragana Dojo</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tone.js para efectos de sonido procedimentales sin archivos externos -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <!-- Google Fonts: Noto Sans JP para tipografía japonesa nítida y Plus Jakarta Sans para UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            jp: ['Noto Sans JP', 'sans-serif'],
+          },
+          animation: {
+            'pop': 'pop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275)',
+            'shake': 'shake 0.4s cubic-bezier(.36,.07,.19,.97) both',
+            'float': 'float 3s ease-in-out infinite',
+            'pulse-glow': 'pulseGlow 2s ease-in-out infinite',
+          },
+          keyframes: {
+            pop: {
+              '0%': { transform: 'scale(0.9)', opacity: '0.5' },
+              '100%': { transform: 'scale(1)', opacity: '1' },
+            },
+            shake: {
+              '10%, 90%': { transform: 'translate3d(-2px, 0, 0)' },
+              '20%, 80%': { transform: 'translate3d(4px, 0, 0)' },
+              '30%, 50%, 70%': { transform: 'translate3d(-6px, 0, 0)' },
+              '40%, 60%': { transform: 'translate3d(6px, 0, 0)' },
+            },
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-4px)' },
+            },
+            pulseGlow: {
+              '0%, 100%': { boxShadow: '0 0 0 0 rgba(244, 63, 94, 0.3)' },
+              '50%': { boxShadow: '0 0 18px 2px rgba(244, 63, 94, 0.25)' },
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Estilos personalizados para atmósfera nocturna japonesa y adaptabilidad táctil */
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      overflow-x: hidden;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-image: radial-gradient(circle at 12% 10%, rgba(244, 63, 94, 0.08) 0%, transparent 42%),
+                        radial-gradient(circle at 88% 90%, rgba(99, 102, 241, 0.09) 0%, transparent 48%);
+    }
+    .dark body {
+      background-color: #070b14;
+      background-image: radial-gradient(circle at 15% 12%, rgba(244, 63, 94, 0.14) 0%, transparent 45%),
+                        radial-gradient(circle at 85% 88%, rgba(79, 70, 229, 0.16) 0%, transparent 50%);
+    }
+    .kana-font {
+      font-family: 'Noto Sans JP', sans-serif;
+    }
+    .option-card {
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+      touch-action: manipulation;
+    }
+    @media (hover: hover) {
+      .option-card:not(:disabled):hover {
+        transform: translateY(-2px);
+      }
+    }
+    .option-card:not(:disabled):active {
+      transform: scale(0.96);
+    }
+    ::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-[#070b14] dark:text-slate-100 min-h-screen flex flex-col selection:bg-rose-500 selection:text-white transition-colors duration-300">
+
+  <!-- Barra superior de navegación y estado (adaptable móvil/escritorio) -->
+  <header class="w-full border-b border-slate-200/80 dark:border-slate-800/90 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-3 sm:px-5 py-2.5 sm:py-3 flex items-center justify-between gap-2">
+      <!-- Identidad del juego + Selector rápido de Silabario -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="open-script-picker-btn" title="Cambiar entre Hiragana y Katakana" class="w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl bg-gradient-to-br from-rose-500 to-amber-500 flex items-center justify-center text-white font-black text-lg sm:text-xl shadow-md shadow-rose-500/25 kana-font hover:scale-105 transition">
+          <span id="header-script-icon">あ</span>
+        </button>
+        <div class="truncate">
+          <h1 class="font-extrabold text-sm sm:text-lg tracking-tight leading-none flex items-center gap-1.5">
+            <span>Kana Quest</span>
+            <button id="header-script-pill" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 dark:bg-rose-950/90 dark:text-rose-300 border border-rose-200/50 dark:border-rose-800/50 hover:border-rose-400 transition">
+              Hiragana ▾
+            </button>
+          </h1>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate hidden xs:block">Repaso inteligente &amp; palabras vivas</p>
+        </div>
+      </div>
+
+      <!-- Indicadores lúdicos y botones táctiles -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <!-- Racha (Combo) -->
+        <div id="streak-badge" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200/70 dark:border-amber-800/60 text-amber-700 dark:text-amber-300 font-bold text-xs sm:text-sm transition-transform" title="Racha actual">
+          <span>🔥</span>
+          <span id="streak-count">0</span>
+        </div>
+
+        <!-- Puntuación -->
+        <div class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200/70 dark:border-indigo-800/60 text-indigo-700 dark:text-indigo-300 font-bold text-xs sm:text-sm" title="Puntos">
+          <span>⭐</span>
+          <span id="score-count">0</span>
+        </div>
+
+        <!-- Botón de Configuración -->
+        <button id="toggle-settings-btn" aria-label="Configurar banco y opciones" title="Configurar banco y opciones" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/90 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-transparent dark:border-slate-700/70 transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </button>
+
+        <!-- Botón de Sonido -->
+        <button id="toggle-sound-btn" aria-label="Activar o silenciar sonido" title="Activar/Silenciar efectos" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/90 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-transparent dark:border-slate-700/70 transition">
+          <span id="sound-icon" class="text-sm sm:text-base leading-none block">🔊</span>
+        </button>
+
+        <!-- Botón Descargar versión offline -->
+        <button id="download-app-btn" aria-label="Descargar juego HTML" title="Descargar juego completo en HTML" class="p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/70 dark:hover:bg-emerald-900/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60 transition flex items-center gap-1.5 text-xs font-bold">
+          <span class="text-sm sm:text-base leading-none">📥</span>
+          <span class="hidden md:inline">Descargar</span>
+        </button>
+
+        <!-- Botón Tema Oscuro / Claro -->
+        <button id="toggle-theme-btn" aria-label="Alternar tema oscuro y claro" title="Alternar tema oscuro/claro" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/90 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-transparent dark:border-slate-700/70 transition">
+          <span id="theme-icon" class="text-sm sm:text-base leading-none block">☀️</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Panel desplegable de Configuración del Motor de Preguntas -->
+  <section id="settings-panel" class="hidden border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/95 backdrop-blur-md shadow-xl">
+    <div class="max-w-5xl mx-auto px-4 py-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <!-- 1. Límite de opciones visibles por pregunta -->
+      <div class="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200/70 dark:border-slate-700/70">
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+          1. Límite de opciones visibles
+        </label>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-3">
+          De un banco amplio de candidatas, cuántas aparecen barajadas:
+        </p>
+        <div class="grid grid-cols-3 gap-2" id="option-limit-selector">
+          <button data-limit="3" class="limit-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border transition">3 opc.</button>
+          <button data-limit="4" class="limit-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border transition">4 opc.</button>
+          <button data-limit="6" class="limit-btn py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border transition">6 opc.</button>
+        </div>
+      </div>
+
+      <!-- 2. Modo de Desafío -->
+      <div class="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200/70 dark:border-slate-700/70">
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+          2. Modalidad de Pregunta
+        </label>
+        <div class="grid grid-cols-2 gap-1.5" id="game-mode-selector">
+          <button data-mode="kana-to-romaji" class="mode-btn text-left px-2.5 py-2 rounded-xl text-xs font-bold border transition">
+            👁️ Kana → Sonido
+          </button>
+          <button data-mode="word-fill" class="mode-btn text-left px-2.5 py-2 rounded-xl text-xs font-bold border transition">
+            🧩 Completa palabra
+          </button>
+          <button data-mode="audio-listen" class="mode-btn text-left px-2.5 py-2 rounded-xl text-xs font-bold border transition">
+            🎧 Solo Audio
+          </button>
+          <button data-mode="mixed" class="mode-btn text-left px-2.5 py-2 rounded-xl text-xs font-bold border transition">
+            🎲 Mixto Total
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. Grupo de Hiragana, Distractoras y Contrarreloj -->
+      <div class="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200/70 dark:border-slate-700/70 flex flex-col justify-between sm:col-span-2 lg:col-span-1">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
+            3. Grupo &amp; Reglas Extra
+          </label>
+          <select id="group-filter" class="w-full px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-rose-500 mb-3">
+            <option value="all">Todos los caracteres (46 básicos)</option>
+            <option value="vowels_k_s">Vocales + Filas K y S (15 kanas)</option>
+            <option value="t_n_h">Filas T, N y H (15 kanas)</option>
+            <option value="m_y_r_w">Filas M, Y, R y W (16 kanas)</option>
+            <option value="tricky">⚠️ Kanas "gemelos" (シ/ツ, ソ/ン, ぬ/め...)</option>
+            <option value="weak">🎯 Solo mis kanas difíciles (Repaso)</option>
+          </select>
+        </div>
+
+        <div class="space-y-2">
+          <label class="flex items-center gap-2.5 cursor-pointer select-none text-xs font-semibold text-slate-700 dark:text-slate-300">
+            <input type="checkbox" id="smart-distractors-toggle" checked class="w-4 h-4 accent-rose-500 rounded" />
+            <span>Distractoras inteligentes (parecido visual)</span>
+          </label>
+          <label class="flex items-center gap-2.5 cursor-pointer select-none text-xs font-semibold text-slate-700 dark:text-slate-300">
+            <input type="checkbox" id="blitz-timer-toggle" class="w-4 h-4 accent-amber-500 rounded" />
+            <span>⚡ Modo Relámpago (10s por pregunta)</span>
+          </label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pantalla de Selección Inicial de Silabario (Hiragana / Katakana / Mixto) -->
+  <section id="script-selection-screen" class="flex-1 max-w-4xl w-full mx-auto px-4 py-8 sm:py-12 flex flex-col items-center justify-center animate-pop">
+    <div class="text-center max-w-xl mb-7 sm:mb-9">
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-rose-500/15 text-rose-500 dark:text-rose-300 border border-rose-500/30 mb-3">
+        🎌 Elige tu camino de entrenamiento
+      </span>
+      <h2 class="text-2xl sm:text-4xl font-black tracking-tight text-slate-900 dark:text-white">
+        ¿Qué silabario quieres practicar hoy?
+      </h2>
+      <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">
+        Cada sistema incluye sus caracteres esenciales, distractoras visualmente parecidas barajadas y cientos de ejemplos reales con asociaciones visuales.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 w-full max-w-4xl">
+      <!-- Opción 1: Hiragana -->
+      <button data-select-script="hiragana" class="script-choice-card group text-left p-5 rounded-3xl bg-white dark:bg-slate-900/90 border-2 border-slate-200 dark:border-slate-800 hover:border-rose-500 dark:hover:border-rose-500 shadow-lg transition-all flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <span class="kana-font w-13 h-13 w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-500 to-amber-500 text-white text-2xl font-black flex items-center justify-center shadow-md shadow-rose-500/25 group-hover:scale-105 transition">
+              あ
+            </span>
+            <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-rose-500/10 text-rose-500 dark:text-rose-300">
+              46 kanas
+            </span>
+          </div>
+          <h3 class="text-lg font-black text-slate-900 dark:text-white">Hiragana</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
+            Silabario curvo para palabras nativas japonesas y gramática (<span class="kana-font text-slate-700 dark:text-slate-200">さくら・ねこ</span>).
+          </p>
+        </div>
+        <div class="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-extrabold text-rose-500">
+          <span>Entrenar Hiragana</span>
+          <span>→</span>
+        </div>
+      </button>
+
+      <!-- Opción 2: Katakana -->
+      <button data-select-script="katakana" class="script-choice-card group text-left p-5 rounded-3xl bg-white dark:bg-slate-900/90 border-2 border-slate-200 dark:border-slate-800 hover:border-cyan-500 dark:hover:border-cyan-500 shadow-lg transition-all flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <span class="kana-font w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-500 to-indigo-600 text-white text-2xl font-black flex items-center justify-center shadow-md shadow-cyan-500/25 group-hover:scale-105 transition">
+              ア
+            </span>
+            <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-cyan-500/10 text-cyan-600 dark:text-cyan-300">
+              46 kanas
+            </span>
+          </div>
+          <h3 class="text-lg font-black text-slate-900 dark:text-white">Katakana</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
+            Silabario angular para préstamos, comida internacional y tecnología (<span class="kana-font text-slate-700 dark:text-slate-200">コーヒー・カメラ</span>).
+          </p>
+        </div>
+        <div class="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-extrabold text-cyan-500">
+          <span>Entrenar Katakana</span>
+          <span>→</span>
+        </div>
+      </button>
+
+      <!-- Opción 3: Kanji N5 -->
+      <button data-select-script="kanji" class="script-choice-card group text-left p-5 rounded-3xl bg-white dark:bg-slate-900/90 border-2 border-slate-200 dark:border-slate-800 hover:border-emerald-500 dark:hover:border-emerald-500 shadow-lg transition-all flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <span class="kana-font w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white text-2xl font-black flex items-center justify-center shadow-md shadow-emerald-500/25 group-hover:scale-105 transition">
+              漢
+            </span>
+            <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-300">
+              36 kanjis N5
+            </span>
+          </div>
+          <h3 class="text-lg font-black text-slate-900 dark:text-white">Kanji Esencial</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
+            Ideogramas clave por significado y contexto en palabras reales (<span class="kana-font text-slate-700 dark:text-slate-200">水・山・火・日本</span>).
+          </p>
+        </div>
+        <div class="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-extrabold text-emerald-500">
+          <span>Entrenar Kanji</span>
+          <span>→</span>
+        </div>
+      </button>
+
+      <!-- Opción 4: Todos mezclados -->
+      <button data-select-script="both" class="script-choice-card group text-left p-5 rounded-3xl bg-white dark:bg-slate-900/90 border-2 border-slate-200 dark:border-slate-800 hover:border-amber-500 dark:hover:border-amber-500 shadow-lg transition-all flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-4">
+            <span class="kana-font w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500 to-purple-600 text-white text-base font-black flex items-center justify-center shadow-md shadow-amber-500/25 group-hover:scale-105 transition">
+              あア漢
+            </span>
+            <span class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-300">
+              128 total
+            </span>
+          </div>
+          <h3 class="text-lg font-black text-slate-900 dark:text-white">Dojo Total</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
+            Combina Hiragana, Katakana y Kanji en una sola sesión dinámica de dominio completo.
+          </p>
+        </div>
+        <div class="mt-5 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-extrabold text-amber-500">
+          <span>Desafío Total</span>
+          <span>→</span>
+        </div>
+      </button>
+    </div>
+  </section>
+
+  <!-- Contenedor Principal del Juego -->
+  <main id="game-main-container" class="hidden flex-1 max-w-4xl w-full mx-auto px-3 sm:px-5 py-4 sm:py-7 flex flex-col justify-between sm:justify-center">
+    <!-- Barra de progreso de nivel, vidas y acceso a Kana-Dex -->
+    <div class="mb-4 sm:mb-5 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex-1 min-w-[170px] max-w-xs">
+        <div class="flex justify-between text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">
+          <span id="level-label">Nivel 1 · Aprendiz</span>
+          <span id="xp-label">0 / 100 XP</span>
+        </div>
+        <div class="w-full h-2 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+          <div id="xp-bar" class="h-full bg-gradient-to-r from-rose-500 to-amber-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Vidas -->
+        <div id="hearts-container" class="flex items-center gap-0.5 sm:gap-1" title="Vidas restantes">
+          <!-- Corazones generados por JS -->
+        </div>
+
+        <!-- Botón de tabla de dominio (Kana-Dex) -->
+        <button id="open-dex-btn" class="text-xs font-bold px-3 py-2 rounded-xl bg-white dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700/80 hover:border-rose-400 dark:hover:border-rose-500 shadow-sm transition flex items-center gap-1.5">
+          <span>📖</span>
+          <span>Dex</span>
+          <span id="mastered-badge" class="px-1.5 py-0.5 text-[10px] rounded-md bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">0/46</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Tarjeta Central de Pregunta -->
+    <div id="question-card" class="bg-white dark:bg-slate-900/95 rounded-3xl shadow-xl shadow-slate-900/5 dark:shadow-black/50 border border-slate-200/80 dark:border-slate-800 p-4 sm:p-7 relative overflow-hidden">
+      <!-- Barra superior de temporizador (solo visible en Modo Relámpago) -->
+      <div id="timer-track" class="hidden absolute top-0 left-0 right-0 h-1.5 bg-slate-200 dark:bg-slate-800">
+        <div id="timer-fill" class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all duration-100" style="width: 100%"></div>
+      </div>
+
+      <!-- Etiqueta de modo y contador del banco de opciones -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4 sm:mb-5">
+        <div class="flex items-center gap-1.5">
+          <span id="prompt-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-600 dark:bg-rose-950/80 dark:text-rose-300 border border-rose-200/60 dark:border-rose-800/50">
+            🧩 ¿Qué carácter completa la palabra?
+          </span>
+          <span id="srs-badge" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30" title="Repaso espaciado activo para este carácter">
+            🎯 Repaso
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="hint-5050-btn" title="Descartar opciones incorrectas" class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/70 dark:hover:bg-indigo-900/80 text-indigo-600 dark:text-indigo-300 border border-indigo-200/70 dark:border-indigo-800/60 transition flex items-center gap-1">
+            <span>🪄</span> Descartar (<span id="hint-charges-badge">2</span>)
+          </button>
+          <span id="pool-info-tag" class="hidden md:inline-block text-xs font-semibold text-slate-400 dark:text-slate-500">
+            Mostrando 4 de 10 candidatas
+          </span>
+        </div>
+      </div>
+
+      <!-- Área del Estímulo Principal + Tarjeta de Ejemplo Aleatorio -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5 items-stretch">
+        <!-- Columna izquierda: Carácter o pista a identificar -->
+        <div class="md:col-span-5 flex flex-col items-center justify-center p-5 sm:p-6 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/70 dark:border-slate-800 relative">
+          <button id="speak-btn" title="Escuchar pronunciación" class="absolute top-3 right-3 w-10 h-10 rounded-xl bg-white dark:bg-slate-800 shadow-sm border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-rose-500 dark:hover:text-rose-400 transition active:scale-95">
+            🔊
+          </button>
+
+          <div id="main-stimulus" class="kana-font text-6xl sm:text-8xl font-black text-slate-900 dark:text-white tracking-tight select-none animate-float text-center">
+            あ
+          </div>
+          <p id="stimulus-subtext" class="text-xs font-semibold text-slate-400 dark:text-slate-400 mt-2.5 text-center">
+            Selecciona su lectura o carácter
+          </p>
+        </div>
+
+        <!-- Columna derecha: Ejemplo real de uso en palabra (rotativo al azar + deslizable) -->
+        <div id="example-card" class="md:col-span-7 flex flex-col justify-between p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-amber-50/90 to-rose-50/70 dark:from-slate-800/90 dark:to-slate-800/50 border border-amber-200/70 dark:border-slate-700/80 select-none">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
+              <span>💡</span> Ejemplo en palabra
+            </span>
+            <button id="reroll-example-btn" title="Mostrar otra palabra ejemplo al azar" class="text-xs font-bold px-3 py-1.5 rounded-xl bg-white/95 dark:bg-slate-900/90 hover:bg-white dark:hover:bg-slate-900 text-amber-800 dark:text-amber-300 border border-amber-200/80 dark:border-slate-700 shadow-sm transition flex items-center gap-1 active:scale-95">
+              <span>🔄</span> Otra palabra
+            </button>
+          </div>
+
+          <!-- Palabra japonesa con el kana resaltado -->
+          <div class="my-1">
+            <div id="example-word-jp" class="kana-font text-2xl sm:text-4xl font-extrabold text-slate-800 dark:text-slate-100 tracking-wide flex items-center gap-2.5">
+              <span>🌧️</span>
+              <span><span class="text-rose-600 dark:text-rose-400 underline decoration-rose-400 decoration-2 underline-offset-4">あ</span>め</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 mt-2">
+              <span id="example-word-romaji" class="text-[11px] sm:text-xs font-bold px-2.5 py-0.5 rounded-md bg-white dark:bg-slate-800/90 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                Pista: ••me
+              </span>
+              <span id="example-word-meaning" class="text-xs sm:text-sm font-bold text-slate-700 dark:text-slate-200">
+                Significado: <span class="text-amber-800 dark:text-amber-300">Lluvia</span>
+              </span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between mt-2.5 pt-2 border-t border-amber-200/40 dark:border-amber-800/30">
+            <p id="example-counter-hint" class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400">
+              4 palabras ejemplo disponibles · Desliza para cambiar
+            </p>
+            <button id="speak-word-btn" class="text-[11px] font-bold text-amber-700 dark:text-amber-300 hover:underline flex items-center gap-1">
+              <span>🗣️</span> Oír palabra
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cuadrícula de Opciones Múltiples Barajadas (con límite N configurable y área táctil amplia) -->
+      <div class="mt-5 sm:mt-6">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+            Elige la respuesta correcta <span class="hidden sm:inline">(Teclas 1–<span id="max-key-hint">4</span>)</span>
+          </span>
+          <span id="mobile-pool-tag" class="text-[11px] font-semibold text-slate-400 dark:text-slate-500 md:hidden">
+            4 de 10 opc.
+          </span>
+        </div>
+
+        <div id="options-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+          <!-- Botones de opciones inyectados dinámicamente -->
+        </div>
+      </div>
+
+      <!-- Pie de tarjeta: Retroalimentación educativa y botón Siguiente -->
+      <div id="post-answer-bar" class="hidden mt-5 pt-4 border-t border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3.5 animate-pop">
+        <div id="mnemonic-box" class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 flex items-start gap-2.5">
+          <span id="result-emoji" class="text-2xl leading-none shrink-0">🎉</span>
+          <div>
+            <p id="result-title" class="font-extrabold text-slate-900 dark:text-white">¡Excelente lectura!</p>
+            <p id="result-detail" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 leading-relaxed">
+              Truco visual: recuerda su forma característica.
+            </p>
+          </div>
+        </div>
+
+        <button id="next-question-btn" class="w-full sm:w-auto shrink-0 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 to-amber-500 hover:from-rose-600 hover:to-amber-600 text-white font-extrabold text-sm shadow-lg shadow-rose-500/25 transition transform active:scale-95 flex items-center justify-center gap-2">
+          <span>Siguiente pregunta</span>
+          <span>→</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Pantalla de Fin de Partida (cuando se acaban las vidas) -->
+    <div id="gameover-card" class="hidden bg-white dark:bg-slate-900 rounded-3xl shadow-xl border border-slate-200 dark:border-slate-800 p-6 sm:p-8 text-center animate-pop">
+      <div class="text-5xl sm:text-6xl mb-3">🎌</div>
+      <h2 class="text-xl sm:text-3xl font-black text-slate-900 dark:text-white">¡Entrenamiento completado!</h2>
+      <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto">
+        Los caracteres que fallaste quedaron guardados en tu lista de repaso inteligente.
+      </p>
+
+      <div class="grid grid-cols-3 gap-2.5 sm:gap-3 max-w-md mx-auto my-6">
+        <div class="p-3 sm:p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80">
+          <div class="text-[10px] sm:text-xs font-bold text-slate-400 uppercase">Puntos</div>
+          <div id="final-score" class="text-xl sm:text-2xl font-black text-indigo-600 dark:text-indigo-400 mt-1">0</div>
+        </div>
+        <div class="p-3 sm:p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80">
+          <div class="text-[10px] sm:text-xs font-bold text-slate-400 uppercase">Mejor Racha</div>
+          <div id="final-streak" class="text-xl sm:text-2xl font-black text-amber-600 dark:text-amber-400 mt-1">0</div>
+        </div>
+        <div class="p-3 sm:p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/80">
+          <div class="text-[10px] sm:text-xs font-bold text-slate-400 uppercase">Precisión</div>
+          <div id="final-accuracy" class="text-xl sm:text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1">0%</div>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+        <button id="restart-btn" class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-gradient-to-r from-rose-500 to-amber-500 text-white font-extrabold text-sm shadow-lg shadow-rose-500/25 hover:opacity-95 transition">
+          🔄 Nueva ronda completa
+        </button>
+        <button id="practice-weak-btn" class="hidden w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-slate-800 text-amber-300 border border-amber-500/40 font-extrabold text-sm hover:bg-slate-700 transition">
+          🎯 Repasar mis fallos
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Modal Kana-Dex (Progreso por carácter, puntos débiles y banco de ejemplos) -->
+  <div id="dex-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 border-t sm:border border-slate-200 dark:border-slate-800 rounded-t-3xl sm:rounded-3xl max-w-3xl w-full max-h-[88vh] flex flex-col shadow-2xl animate-pop">
+      <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="font-extrabold text-base sm:text-lg flex items-center gap-2">
+            <span id="dex-modal-title">📖 Kana-Dex</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400">Verde = Dominado</span>
+          </h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Toca cualquier carácter para oírlo y ver todas sus palabras ejemplo.</p>
+        </div>
+        <button id="close-dex-btn" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-sm">✕</button>
+      </div>
+
+      <div id="dex-grid" class="p-4 sm:p-5 overflow-y-auto grid grid-cols-5 sm:grid-cols-8 md:grid-cols-10 gap-2">
+        <!-- Se genera con JS -->
+      </div>
+
+      <div id="dex-inspector" class="p-4 bg-slate-50 dark:bg-slate-800/80 border-t border-slate-200 dark:border-slate-800 sm:rounded-b-3xl">
+        <div class="text-xs text-slate-500 dark:text-slate-400">
+          Selecciona un kana arriba para inspeccionar su truco visual y su banco de palabras.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * BANCO DE DATOS EDUCATIVO DE HIRAGANA (46 CARACTERES BÁSICOS)
+     */
+    const HIRAGANA_BANK = [
+      // Vocales
+      {
+        kana: 'あ', romaji: 'a', group: 'vowels_k_s', tricky: true,
+        similar: ['お', 'め', 'ぬ', 'の', 'ま', 'す', 'む'],
+        mnemonic: 'Parece una "A" con un lazo redondeado abajo.',
+        examples: [
+          { word: 'あめ', romaji: 'ame', meaning: 'Lluvia / Caramelo', icon: '🌧️' },
+          { word: 'あさ', romaji: 'asa', meaning: 'Mañana (amanecer)', icon: '🌅' },
+          { word: 'あおい', romaji: 'aoi', meaning: 'Azul', icon: '🔵' },
+          { word: 'あたま', romaji: 'atama', meaning: 'Cabeza', icon: '🧠' },
+          { word: 'あか', romaji: 'aka', meaning: 'Rojo', icon: '🔴' },
+          { word: 'あし', romaji: 'ashi', meaning: 'Pie / Pierna', icon: '🦶' }
+        ]
+      },
+      {
+        kana: 'い', romaji: 'i', group: 'vowels_k_s', tricky: false,
+        similar: ['こ', 'り', 'け', 'は', 'に', 'へ', 'く'],
+        mnemonic: 'Dos trazos verticales como las dos "i" en "Hawai".',
+        examples: [
+          { word: 'いぬ', romaji: 'inu', meaning: 'Perro', icon: '🐕' },
+          { word: 'いえ', romaji: 'ie', meaning: 'Casa', icon: '🏠' },
+          { word: 'いす', romaji: 'isu', meaning: 'Silla', icon: '🪑' },
+          { word: 'いちご', romaji: 'ichigo', meaning: 'Fresa', icon: '🍓' },
+          { word: 'いけ', romaji: 'ike', meaning: 'Estanque', icon: '🏞️' },
+          { word: 'いしゃ', romaji: 'isha', meaning: 'Médico', icon: '🩺' }
+        ]
+      },
+      {
+        kana: 'う', romaji: 'u', group: 'vowels_k_s', tricky: false,
+        similar: ['つ', 'ら', 'ち', 'え', 'そ', 'ろ', 'る'],
+        mnemonic: 'Parece una oreja inclinada escuchando "uuuh".',
+        examples: [
+          { word: 'うみ', romaji: 'umi', meaning: 'Mar', icon: '🌊' },
+          { word: 'うた', romaji: 'uta', meaning: 'Canción', icon: '🎵' },
+          { word: 'うし', romaji: 'ushi', meaning: 'Vaca', icon: '🐄' },
+          { word: 'うえ', romaji: 'ue', meaning: 'Arriba', icon: '⬆️' },
+          { word: 'うさぎ', romaji: 'usagi', meaning: 'Conejo', icon: '🐇' },
+          { word: 'うま', romaji: 'uma', meaning: 'Caballo', icon: '🐎' }
+        ]
+      },
+      {
+        kana: 'え', romaji: 'e', group: 'vowels_k_s', tricky: false,
+        similar: ['ん', 'そ', 'う', 'ら', 'ろ', 'る', 'て'],
+        mnemonic: 'Un pájaro exótico estirando las alas ("e" de exótico).',
+        examples: [
+          { word: 'えき', romaji: 'eki', meaning: 'Estación de tren', icon: '🚉' },
+          { word: 'えんぴつ', romaji: 'enpitsu', meaning: 'Lápiz', icon: '✏️' },
+          { word: 'えがお', romaji: 'egao', meaning: 'Rostro sonriente', icon: '😊' },
+          { word: 'えほん', romaji: 'ehon', meaning: 'Libro ilustrado', icon: '📖' },
+          { word: 'えび', romaji: 'ebi', meaning: 'Camarón', icon: '🦐' }
+        ]
+      },
+      {
+        kana: 'お', romaji: 'o', group: 'vowels_k_s', tricky: true,
+        similar: ['あ', 'む', 'す', 'ぬ', 'め', 'ま', 'よ'],
+        mnemonic: 'Como "あ" pero con un punto flotando a la derecha ("¡Oh!").',
+        examples: [
+          { word: 'おちゃ', romaji: 'ocha', meaning: 'Té verde', icon: '🍵' },
+          { word: 'おと', romaji: 'oto', meaning: 'Sonido', icon: '🔊' },
+          { word: 'おにぎり', romaji: 'onigiri', meaning: 'Bola de arroz', icon: '🍙' },
+          { word: 'おそら', romaji: 'osora', meaning: 'Cielo', icon: '🌤️' },
+          { word: 'おおかみ', romaji: 'ookami', meaning: 'Lobo', icon: '🐺' }
+        ]
+      },
+
+      // Fila K
+      {
+        kana: 'か', romaji: 'ka', group: 'vowels_k_s', tricky: false,
+        similar: ['が', 'や', 'た', 'な', 'は', 'ら', 'り'],
+        mnemonic: 'Una hoja afilada cortando ("ka-tana") con una chispa al lado.',
+        examples: [
+          { word: 'かさ', romaji: 'kasa', meaning: 'Paraguas', icon: '☂️' },
+          { word: 'かわ', romaji: 'kawa', meaning: 'Río', icon: '🏞️' },
+          { word: 'かめ', romaji: 'kame', meaning: 'Tortuga', icon: '🐢' },
+          { word: 'かぜ', romaji: 'kaze', meaning: 'Viento', icon: '🍃' },
+          { word: 'かに', romaji: 'kani', meaning: 'Cangrejo', icon: '🦀' }
+        ]
+      },
+      {
+        kana: 'き', romaji: 'ki', group: 'vowels_k_s', tricky: true,
+        similar: ['さ', 'ち', 'ま', 'も', 'ら', 'た', 'ほ'],
+        mnemonic: 'Una llave antigua con dos dientes ("key" en inglés).',
+        examples: [
+          { word: 'きつね', romaji: 'kitsune', meaning: 'Zorro', icon: '🦊' },
+          { word: 'きのこ', romaji: 'kinoko', meaning: 'Seta / Hongo', icon: '🍄' },
+          { word: 'きもの', romaji: 'kimono', meaning: 'Kimono', icon: '👘' },
+          { word: 'きた', romaji: 'kita', meaning: 'Norte', icon: '🧭' },
+          { word: 'きりん', romaji: 'kirin', meaning: 'Jirafa', icon: '🦒' }
+        ]
+      },
+      {
+        kana: 'く', romaji: 'ku', group: 'vowels_k_s', tricky: false,
+        similar: ['へ', 'し', 'て', 'そ', 'い', 'こ', 'つ'],
+        mnemonic: 'El pico abierto de un pájaro cucú ("ku-ku").',
+        examples: [
+          { word: 'くも', romaji: 'kumo', meaning: 'Nube / Araña', icon: '☁️' },
+          { word: 'くるま', romaji: 'kuruma', meaning: 'Coche / Auto', icon: '🚗' },
+          { word: 'くち', romaji: 'kuchi', meaning: 'Boca', icon: '👄' },
+          { word: 'くつ', romaji: 'kutsu', meaning: 'Zapatos', icon: '👟' },
+          { word: 'くま', romaji: 'kuma', meaning: 'Oso', icon: '🐻' }
+        ]
+      },
+      {
+        kana: 'け', romaji: 'ke', group: 'vowels_k_s', tricky: false,
+        similar: ['は', 'ほ', 'に', 'い', 'り', 'た', 'な'],
+        mnemonic: 'Un barril de madera ("keg") con su tapa y base.',
+        examples: [
+          { word: 'けむし', romaji: 'kemushi', meaning: 'Oruga', icon: '🐛' },
+          { word: 'けしき', romaji: 'keshiki', meaning: 'Paisaje', icon: '🏔️' },
+          { word: 'けいと', romaji: 'keito', meaning: 'Hilo de lana', icon: '🧶' },
+          { word: 'いけ', romaji: 'ike', meaning: 'Estanque', icon: '🪷' },
+          { word: 'とけい', romaji: 'tokei', meaning: 'Reloj', icon: '⏰' }
+        ]
+      },
+      {
+        kana: 'こ', romaji: 'ko', group: 'vowels_k_s', tricky: false,
+        similar: ['い', 'に', 'た', 'え', 'て', 'そ', 'く'],
+        mnemonic: 'Dos líneas paralelas como dos peces koi nadando juntos.',
+        examples: [
+          { word: 'こども', romaji: 'kodomo', meaning: 'Niño / Niña', icon: '🧒' },
+          { word: 'こえ', romaji: 'koe', meaning: 'Voz', icon: '🗣️' },
+          { word: 'こころ', romaji: 'kokoro', meaning: 'Corazón / Espíritu', icon: '❤️' },
+          { word: 'ねこ', romaji: 'neko', meaning: 'Gato', icon: '🐱' },
+          { word: 'たこ', romaji: 'tako', meaning: 'Pulpo', icon: '🐙' }
+        ]
+      },
+
+      // Fila S
+      {
+        kana: 'さ', romaji: 'sa', group: 'vowels_k_s', tricky: true,
+        similar: ['き', 'ち', 'ら', 'た', 'な', 'ま', 'せ'],
+        mnemonic: 'Como "き" pero con un solo travesaño horizontal.',
+        examples: [
+          { word: 'さくら', romaji: 'sakura', meaning: 'Flor de cerezo', icon: '🌸' },
+          { word: 'さかな', romaji: 'sakana', meaning: 'Pez / Pescado', icon: '🐟' },
+          { word: 'さる', romaji: 'saru', meaning: 'Mono', icon: '🐒' },
+          { word: 'さとう', romaji: 'satou', meaning: 'Azúcar', icon: '🧂' },
+          { word: 'さむい', romaji: 'samui', meaning: 'Frío (clima)', icon: '🥶' },
+          { word: 'さんぽ', romaji: 'sanpo', meaning: 'Paseo / Caminata', icon: '🚶' }
+        ]
+      },
+      {
+        kana: 'し', romaji: 'shi', group: 'vowels_k_s', tricky: false,
+        similar: ['つ', 'く', 'て', 'も', 'れ', 'ん', 'り'],
+        mnemonic: 'Un anzuelo de pesca sumergido ("fishing").',
+        examples: [
+          { word: 'しろ', romaji: 'shiro', meaning: 'Castillo / Blanco', icon: '🏯' },
+          { word: 'しま', romaji: 'shima', meaning: 'Isla', icon: '🏝️' },
+          { word: 'しお', romaji: 'shio', meaning: 'Sal', icon: '🧂' },
+          { word: 'ほし', romaji: 'hoshi', meaning: 'Estrella', icon: '⭐' },
+          { word: 'しんぶん', romaji: 'shinbun', meaning: 'Periódico', icon: '📰' },
+          { word: 'しごと', romaji: 'shigoto', meaning: 'Trabajo', icon: '💼' }
+        ]
+      },
+      {
+        kana: 'す', romaji: 'su', group: 'vowels_k_s', tricky: true,
+        similar: ['む', 'あ', 'お', 'ぬ', 'ま', 'よ', 'る'],
+        mnemonic: 'Un fideo enrollándose en un palillo ("su-shi").',
+        examples: [
+          { word: 'すし', romaji: 'sushi', meaning: 'Sushi', icon: '🍣' },
+          { word: 'すいか', romaji: 'suika', meaning: 'Sandía', icon: '🍉' },
+          { word: 'すずめ', romaji: 'suzume', meaning: 'Gorrión', icon: '🐦' },
+          { word: 'いす', romaji: 'isu', meaning: 'Silla', icon: '🪑' },
+          { word: 'すき', romaji: 'suki', meaning: 'Gustar / Favorito', icon: '💖' },
+          { word: 'すな', romaji: 'suna', meaning: 'Arena', icon: '🏖️' }
+        ]
+      },
+      {
+        kana: 'せ', romaji: 'se', group: 'vowels_k_s', tricky: false,
+        similar: ['さ', 'そ', 'て', 'も', 'や', 'ゆ', 'け'],
+        mnemonic: 'Una boca diciendo "¡Se-nsacional!".',
+        examples: [
+          { word: 'せかい', romaji: 'sekai', meaning: 'Mundo', icon: '🌍' },
+          { word: 'せんせい', romaji: 'sensei', meaning: 'Maestro / Profesor', icon: '👨‍🏫' },
+          { word: 'せみ', romaji: 'semi', meaning: 'Cigarra', icon: '🪲' },
+          { word: 'せなか', romaji: 'senaka', meaning: 'Espalda', icon: '🧍' },
+          { word: 'せまい', romaji: 'semai', meaning: 'Estrecho / Angosto', icon: '🚪' },
+          { word: 'せき', romaji: 'seki', meaning: 'Asiento / Tos', icon: '💺' }
+        ]
+      },
+      {
+        kana: 'そ', romaji: 'so', group: 'vowels_k_s', tricky: false,
+        similar: ['ろ', 'る', 'て', 'え', 'う', 'く', 'せ'],
+        mnemonic: 'Una costura en zig-zag ("sew" en inglés).',
+        examples: [
+          { word: 'そら', romaji: 'sora', meaning: 'Cielo', icon: '🌌' },
+          { word: 'そと', romaji: 'soto', meaning: 'Afuera / Exterior', icon: '🌳' },
+          { word: 'そば', romaji: 'soba', meaning: 'Fideos de trigo sarraceno', icon: '🍜' },
+          { word: 'うそ', romaji: 'uso', meaning: 'Mentira', icon: '🤥' },
+          { word: 'そうじ', romaji: 'souji', meaning: 'Limpieza', icon: '🧹' },
+          { word: 'そふ', romaji: 'sofu', meaning: 'Abuelo', icon: '👴' }
+        ]
+      },
+
+      // Fila T
+      {
+        kana: 'た', romaji: 'ta', group: 't_n_h', tricky: false,
+        similar: ['な', 'に', 'こ', 'か', 'け', 'は', 'ほ'],
+        mnemonic: 'Se parece claramente a las letras "t" y "a" juntas.',
+        examples: [
+          { word: 'たまご', romaji: 'tamago', meaning: 'Huevo', icon: '🥚' },
+          { word: 'たけ', romaji: 'take', meaning: 'Bambú', icon: '🎋' },
+          { word: 'たいよう', romaji: 'taiyou', meaning: 'Sol', icon: '☀️' },
+          { word: 'たこ', romaji: 'tako', meaning: 'Pulpo / Cometa', icon: '🐙' },
+          { word: 'たべる', romaji: 'taberu', meaning: 'Comer', icon: '🍽️' },
+          { word: 'たかい', romaji: 'takai', meaning: 'Alto / Caro', icon: '🏔️' }
+        ]
+      },
+      {
+        kana: 'ち', romaji: 'chi', group: 't_n_h', tricky: true,
+        similar: ['さ', 'ら', 'き', 'う', 'つ', 'ろ', 'る'],
+        mnemonic: 'Un número 5 alegre ("chi-nco").',
+        examples: [
+          { word: 'ちず', romaji: 'chizu', meaning: 'Mapa', icon: '🗺️' },
+          { word: 'ちから', romaji: 'chikara', meaning: 'Fuerza / Poder', icon: '💪' },
+          { word: 'ちいさい', romaji: 'chiisai', meaning: 'Pequeño', icon: '🐜' },
+          { word: 'くち', romaji: 'kuchi', meaning: 'Boca', icon: '👄' },
+          { word: 'ちち', romaji: 'chichi', meaning: 'Padre', icon: '👨' },
+          { word: 'ちかてつ', romaji: 'chikatetsu', meaning: 'Metro / Subterráneo', icon: '🚇' }
+        ]
+      },
+      {
+        kana: 'つ', romaji: 'tsu', group: 't_n_h', tricky: false,
+        similar: ['し', 'う', 'て', 'く', 'そ', 'ち', 'の'],
+        mnemonic: 'Una gran ola de tsunami rompiendo hacia la derecha.',
+        examples: [
+          { word: 'つき', romaji: 'tsuki', meaning: 'Luna', icon: '🌙' },
+          { word: 'つくえ', romaji: 'tsukue', meaning: 'Escritorio', icon: '🖥️' },
+          { word: 'つる', romaji: 'tsuru', meaning: 'Grulla', icon: '🦢' },
+          { word: 'なつ', romaji: 'natsu', meaning: 'Verano', icon: '🌻' },
+          { word: 'つよい', romaji: 'tsuyoi', meaning: 'Fuerte', icon: '🦁' },
+          { word: 'つめたい', romaji: 'tsumetai', meaning: 'Frío (al tacto)', icon: '🧊' }
+        ]
+      },
+      {
+        kana: 'て', romaji: 'te', group: 't_n_h', tricky: false,
+        similar: ['と', 'そ', 'く', 'し', 'つ', 'こ', 'え'],
+        mnemonic: 'La palma de una mano extendida ("te" significa mano).',
+        examples: [
+          { word: 'てがみ', romaji: 'tegami', meaning: 'Carta', icon: '✉️' },
+          { word: 'てんき', romaji: 'tenki', meaning: 'Clima / Tiempo', icon: '⛅' },
+          { word: 'てら', romaji: 'tera', meaning: 'Templo budista', icon: '🛕' },
+          { word: 'てぶくろ', romaji: 'tebukuro', meaning: 'Guantes', icon: '🧤' },
+          { word: 'てんし', romaji: 'tenshi', meaning: 'Ángel', icon: '👼' },
+          { word: 'てつだう', romaji: 'tetsudau', meaning: 'Ayudar', icon: '🤝' }
+        ]
+      },
+      {
+        kana: 'と', romaji: 'to', group: 't_n_h', tricky: false,
+        similar: ['て', 'こ', 'い', 'く', 'そ', 'え', 'ち'],
+        mnemonic: 'Una espina clavada en un dedo del pie ("toe").',
+        examples: [
+          { word: 'とり', romaji: 'tori', meaning: 'Pájaro / Ave', icon: '🕊️' },
+          { word: 'とけい', romaji: 'tokei', meaning: 'Reloj', icon: '⌚' },
+          { word: 'ともだち', romaji: 'tomodachi', meaning: 'Amigo', icon: '🧑‍🤝‍🧑' },
+          { word: 'とら', romaji: 'tora', meaning: 'Tigre', icon: '🐯' },
+          { word: 'とおい', romaji: 'tooi', meaning: 'Lejano', icon: '🔭' },
+          { word: 'とびら', romaji: 'tobira', meaning: 'Puerta', icon: '🚪' }
+        ]
+      },
+
+      // Fila N
+      {
+        kana: 'な', romaji: 'na', group: 't_n_h', tricky: false,
+        similar: ['た', 'は', 'ほ', 'ま', 'よ', 'か', 'ぬ'],
+        mnemonic: 'Una cruz y un nudo ("na-do") a la derecha.',
+        examples: [
+          { word: 'なつ', romaji: 'natsu', meaning: 'Verano', icon: '🏖️' },
+          { word: 'なまえ', romaji: 'namae', meaning: 'Nombre', icon: '📛' },
+          { word: 'なみ', romaji: 'nami', meaning: 'Ola', icon: '🌊' },
+          { word: 'はな', romaji: 'hana', meaning: 'Flor / Nariz', icon: '🌺' },
+          { word: 'ながい', romaji: 'nagai', meaning: 'Largo', icon: '📏' },
+          { word: 'なす', romaji: 'nasu', meaning: 'Berenjena', icon: '🍆' }
+        ]
+      },
+      {
+        kana: 'に', romaji: 'ni', group: 't_n_h', tricky: false,
+        similar: ['こ', 'た', 'け', 'は', 'い', 'り', 'ほ'],
+        mnemonic: 'Una rodilla ("knee") con dos líneas al lado.',
+        examples: [
+          { word: 'にじ', romaji: 'niji', meaning: 'Arcoíris', icon: '🌈' },
+          { word: 'にく', romaji: 'niku', meaning: 'Carne', icon: '🥩' },
+          { word: 'にわ', romaji: 'niwa', meaning: 'Jardín', icon: '🏡' },
+          { word: 'かに', romaji: 'kani', meaning: 'Cangrejo', icon: '🦀' },
+          { word: 'にんじん', romaji: 'ninjin', meaning: 'Zanahoria', icon: '🥕' },
+          { word: 'にもつ', romaji: 'nimotsu', meaning: 'Equipaje', icon: '🧳' }
+        ]
+      },
+      {
+        kana: 'ぬ', romaji: 'nu', group: 't_n_h', tricky: true,
+        similar: ['め', 'ね', 'わ', 'れ', 'の', 'あ', 'お'],
+        mnemonic: 'Como "め" pero termina con un rizo extra ("nu-do").',
+        examples: [
+          { word: 'いぬ', romaji: 'inu', meaning: 'Perro', icon: '🐶' },
+          { word: 'ぬの', romaji: 'nuno', meaning: 'Tela', icon: '🧵' },
+          { word: 'ぬま', romaji: 'numa', meaning: 'Pantano', icon: '🐊' },
+          { word: 'ぬれる', romaji: 'nureru', meaning: 'Mojarse', icon: '☔' },
+          { word: 'ぬるい', romaji: 'nurui', meaning: 'Tibio', icon: '☕' },
+          { word: 'きぬ', romaji: 'kinu', meaning: 'Seda', icon: '🧣' }
+        ]
+      },
+      {
+        kana: 'ね', romaji: 'ne', group: 't_n_h', tricky: true,
+        similar: ['れ', 'わ', 'ぬ', 'め', 'る', 'ろ', 'ほ'],
+        mnemonic: 'Un gato ("neko") enroscando su cola al final.',
+        examples: [
+          { word: 'ねこ', romaji: 'neko', meaning: 'Gato', icon: '🐈' },
+          { word: 'ねずみ', romaji: 'nezumi', meaning: 'Ratón', icon: '🐭' },
+          { word: 'ねむい', romaji: 'nemui', meaning: 'Tener sueño', icon: '😴' },
+          { word: 'おねがい', romaji: 'onegai', meaning: 'Por favor', icon: '🙏' },
+          { word: 'ねる', romaji: 'neru', meaning: 'Dormir', icon: '🛏️' },
+          { word: 'ねだん', romaji: 'nedan', meaning: 'Precio', icon: '🏷️' }
+        ]
+      },
+      {
+        kana: 'の', romaji: 'no', group: 't_n_h', tricky: false,
+        similar: ['め', 'ぬ', 'あ', 'つ', 'ゆ', 'わ', 'れ'],
+        mnemonic: 'Una señal circular de prohibido ("NO").',
+        examples: [
+          { word: 'のり', romaji: 'nori', meaning: 'Alga nori', icon: '🍙' },
+          { word: 'のみもの', romaji: 'nomimono', meaning: 'Bebida', icon: '🥤' },
+          { word: 'きのこ', romaji: 'kinoko', meaning: 'Seta / Hongo', icon: '🍄' },
+          { word: 'たのしい', romaji: 'tanoshii', meaning: 'Divertido', icon: '🎉' },
+          { word: 'のむ', romaji: 'nomu', meaning: 'Beber', icon: '🥛' },
+          { word: 'のぼる', romaji: 'noboru', meaning: 'Escalar / Subir', icon: '🧗' }
+        ]
+      },
+
+      // Fila H
+      {
+        kana: 'は', romaji: 'ha', group: 't_n_h', tricky: true,
+        similar: ['ほ', 'ま', 'け', 'に', 'よ', 'な', 'た'],
+        mnemonic: 'Una línea vertical y una "h" con lazo ("ha-ha").',
+        examples: [
+          { word: 'はな', romaji: 'hana', meaning: 'Flor', icon: '🌷' },
+          { word: 'はし', romaji: 'hashi', meaning: 'Palillos / Puente', icon: '🥢' },
+          { word: 'はる', romaji: 'haru', meaning: 'Primavera', icon: '🌸' },
+          { word: 'はと', romaji: 'hato', meaning: 'Paloma', icon: '🕊️' },
+          { word: 'はは', romaji: 'haha', meaning: 'Madre', icon: '👩' },
+          { word: 'はやい', romaji: 'hayai', meaning: 'Rápido / Temprano', icon: '⚡' }
+        ]
+      },
+      {
+        kana: 'ひ', romaji: 'hi', group: 't_n_h', tricky: false,
+        similar: ['つ', 'う', 'て', 'も', 'し', 'ゆ', 'い'],
+        mnemonic: 'Una gran sonrisa abierta riendo "¡hi-hi-hi!".',
+        examples: [
+          { word: 'ひかり', romaji: 'hikari', meaning: 'Luz', icon: '✨' },
+          { word: 'ひこうき', romaji: 'hikouki', meaning: 'Avión', icon: '✈️' },
+          { word: 'ひつじ', romaji: 'hitsuji', meaning: 'Oveja', icon: '🐑' },
+          { word: 'ひる', romaji: 'hiru', meaning: 'Mediodía', icon: '🌞' },
+          { word: 'ひと', romaji: 'hito', meaning: 'Persona', icon: '🧑' },
+          { word: 'ひまわり', romaji: 'himawari', meaning: 'Girasol', icon: '🌻' }
+        ]
+      },
+      {
+        kana: 'ふ', romaji: 'fu', group: 't_n_h', tricky: false,
+        similar: ['う', 'つ', 'ら', 'ち', 'や', 'ゆ', 'お'],
+        mnemonic: 'El Monte Fuji con nubes flotando a los lados.',
+        examples: [
+          { word: 'ふね', romaji: 'fune', meaning: 'Barco', icon: '⛵' },
+          { word: 'ふゆ', romaji: 'fuyu', meaning: 'Invierno', icon: '❄️' },
+          { word: 'ふうせん', romaji: 'fuusen', meaning: 'Globo', icon: '🎈' },
+          { word: 'とうふ', romaji: 'toufu', meaning: 'Tofu', icon: '🧊' },
+          { word: 'ふく', romaji: 'fuku', meaning: 'Ropa', icon: '👕' },
+          { word: 'ふかい', romaji: 'fukai', meaning: 'Profundo', icon: '🌊' }
+        ]
+      },
+      {
+        kana: 'へ', romaji: 'he', group: 't_n_h', tricky: false,
+        similar: ['く', 'い', 'つ', 'て', 'こ', 'し', 'そ'],
+        mnemonic: 'Una montaña puntiaguda señalando hacia el cielo ("heaven").',
+        examples: [
+          { word: 'へや', romaji: 'heya', meaning: 'Habitación', icon: '🛏️' },
+          { word: 'へび', romaji: 'hebi', meaning: 'Serpiente', icon: '🐍' },
+          { word: 'へいわ', romaji: 'heiwa', meaning: 'Paz', icon: '☮️' },
+          { word: 'おへそ', romaji: 'oheso', meaning: 'Ombligo', icon: '👶' },
+          { word: 'へた', romaji: 'heta', meaning: 'Torpe / Sin habilidad', icon: '😅' }
+        ]
+      },
+      {
+        kana: 'ほ', romaji: 'ho', group: 't_n_h', tricky: true,
+        similar: ['は', 'ま', 'よ', 'け', 'に', 'な', 'た'],
+        mnemonic: 'Como "は" pero con doble techo (un hotel de dos pisos).',
+        examples: [
+          { word: 'ほし', romaji: 'hoshi', meaning: 'Estrella', icon: '🌟' },
+          { word: 'ほん', romaji: 'hon', meaning: 'Libro', icon: '📚' },
+          { word: 'ほね', romaji: 'hone', meaning: 'Hueso', icon: '🦴' },
+          { word: 'ほたる', romaji: 'hotaru', meaning: 'Luciérnaga', icon: '✨' },
+          { word: 'ほそい', romaji: 'hosoi', meaning: 'Delgado / Fino', icon: '🧵' },
+          { word: 'ほのお', romaji: 'honoo', meaning: 'Llama / Fuego', icon: '🔥' }
+        ]
+      },
+
+      // Fila M
+      {
+        kana: 'ま', romaji: 'ma', group: 'm_y_r_w', tricky: true,
+        similar: ['ほ', 'は', 'よ', 'す', 'む', 'お', 'あ'],
+        mnemonic: 'Un mástil con dos barras horizontales ("ma-st").',
+        examples: [
+          { word: 'まど', romaji: 'mado', meaning: 'Ventana', icon: '🪟' },
+          { word: 'まくら', romaji: 'makura', meaning: 'Almohada', icon: '🛌' },
+          { word: 'まち', romaji: 'machi', meaning: 'Ciudad / Pueblo', icon: '🏙️' },
+          { word: 'くま', romaji: 'kuma', meaning: 'Oso', icon: '🐻' },
+          { word: 'まめ', romaji: 'mame', meaning: 'Frijol / Judía', icon: '🫘' },
+          { word: 'まるい', romaji: 'marui', meaning: 'Redondo', icon: '⚪' }
+        ]
+      },
+      {
+        kana: 'み', romaji: 'mi', group: 'm_y_r_w', tricky: false,
+        similar: ['ね', 'れ', 'わ', 'ぬ', 'め', 'よ', 'む'],
+        mnemonic: 'Un número 21 elegante ("mi" edad).',
+        examples: [
+          { word: 'みず', romaji: 'mizu', meaning: 'Agua', icon: '💧' },
+          { word: 'みみ', romaji: 'mimi', meaning: 'Oreja', icon: '👂' },
+          { word: 'みち', romaji: 'michi', meaning: 'Camino', icon: '🛤️' },
+          { word: 'うみ', romaji: 'umi', meaning: 'Mar', icon: '🌊' },
+          { word: 'みどり', romaji: 'midori', meaning: 'Verde', icon: '🟢' },
+          { word: 'みかん', romaji: 'mikan', meaning: 'Mandarina', icon: '🍊' }
+        ]
+      },
+      {
+        kana: 'む', romaji: 'mu', group: 'm_y_r_w', tricky: true,
+        similar: ['す', 'お', 'あ', 'ま', 'ぬ', 'め', 'よ'],
+        mnemonic: 'Una vaca haciendo "¡Muuu!" con su cola levantada.',
+        examples: [
+          { word: 'むし', romaji: 'mushi', meaning: 'Insecto', icon: '🐞' },
+          { word: 'むら', romaji: 'mura', meaning: 'Aldea', icon: '🏘️' },
+          { word: 'むね', romaji: 'mune', meaning: 'Pecho', icon: '🫁' },
+          { word: 'くも', romaji: 'kumo', meaning: 'Nube', icon: '☁️' },
+          { word: 'むずかしい', romaji: 'muzukashii', meaning: 'Difícil', icon: '🧩' },
+          { word: 'むすめ', romaji: 'musume', meaning: 'Hija', icon: '👧' }
+        ]
+      },
+      {
+        kana: 'め', romaji: 'me', group: 'm_y_r_w', tricky: true,
+        similar: ['ぬ', 'の', 'あ', 'わ', 'れ', 'ね', 'お'],
+        mnemonic: 'Un ojo ("me" significa ojo) sin el rizo extra de "ぬ".',
+        examples: [
+          { word: 'めがね', romaji: 'megane', meaning: 'Gafas / Lentes', icon: '👓' },
+          { word: 'あめ', romaji: 'ame', meaning: 'Lluvia', icon: '🌧️' },
+          { word: 'かめ', romaji: 'kame', meaning: 'Tortuga', icon: '🐢' },
+          { word: 'ゆめ', romaji: 'yume', meaning: 'Sueño', icon: '💭' },
+          { word: 'めだか', romaji: 'medaka', meaning: 'Pez de arrozal', icon: '🐠' },
+          { word: 'こめ', romaji: 'kome', meaning: 'Arroz crudo', icon: '🌾' }
+        ]
+      },
+      {
+        kana: 'も', romaji: 'mo', group: 'm_y_r_w', tricky: false,
+        similar: ['し', 'ま', 'き', 'さ', 'せ', 'て', 'は'],
+        mnemonic: 'Un anzuelo con "mo-re" (más) carnada.',
+        examples: [
+          { word: 'もも', romaji: 'momo', meaning: 'Durazno / Melocotón', icon: '🍑' },
+          { word: 'もり', romaji: 'mori', meaning: 'Bosque', icon: '🌲' },
+          { word: 'くも', romaji: 'kumo', meaning: 'Nube', icon: '☁️' },
+          { word: 'きもの', romaji: 'kimono', meaning: 'Kimono', icon: '👘' },
+          { word: 'もち', romaji: 'mochi', meaning: 'Pastel de arroz mochi', icon: '🍡' },
+          { word: 'もんだい', romaji: 'mondai', meaning: 'Problema / Pregunta', icon: '❓' }
+        ]
+      },
+
+      // Fila Y
+      {
+        kana: 'や', romaji: 'ya', group: 'm_y_r_w', tricky: false,
+        similar: ['か', 'せ', 'ゆ', 'よ', 'な', 'た', 'わ'],
+        mnemonic: 'La cabeza de un yak con sus cuernos.',
+        examples: [
+          { word: 'やま', romaji: 'yama', meaning: 'Montaña', icon: '⛰️' },
+          { word: 'やさい', romaji: 'yasai', meaning: 'Verduras', icon: '🥦' },
+          { word: 'やね', romaji: 'yane', meaning: 'Tejado', icon: '🏠' },
+          { word: 'へや', romaji: 'heya', meaning: 'Habitación', icon: '🛋️' },
+          { word: 'やすい', romaji: 'yasui', meaning: 'Barato', icon: '🪙' },
+          { word: 'やくそく', romaji: 'yakusoku', meaning: 'Promesa', icon: '🤙' }
+        ]
+      },
+      {
+        kana: 'ゆ', romaji: 'yu', group: 'm_y_r_w', tricky: false,
+        similar: ['の', 'め', 'ぬ', 'わ', 'や', 'よ', 'あ'],
+        mnemonic: 'Un pez nadando en círculo ("yu-ki" / agua termal).',
+        examples: [
+          { word: 'ゆき', romaji: 'yuki', meaning: 'Nieve', icon: '❄️' },
+          { word: 'ゆめ', romaji: 'yume', meaning: 'Sueño', icon: '🌙' },
+          { word: 'ゆび', romaji: 'yubi', meaning: 'Dedo', icon: '☝️' },
+          { word: 'ふゆ', romaji: 'fuyu', meaning: 'Invierno', icon: '☃️' },
+          { word: 'ゆか', romaji: 'yuka', meaning: 'Suelo / Piso', icon: '🪵' },
+          { word: 'ゆびわ', romaji: 'yubiwa', meaning: 'Anillo', icon: '💍' }
+        ]
+      },
+      {
+        kana: 'よ', romaji: 'yo', group: 'm_y_r_w', tricky: false,
+        similar: ['ま', 'は', 'ほ', 'な', 'す', 'む', 'や'],
+        mnemonic: 'Un yo-yo colgando de un dedo.',
+        examples: [
+          { word: 'よる', romaji: 'yoru', meaning: 'Noche', icon: '🌃' },
+          { word: 'よこ', romaji: 'yoko', meaning: 'Lado / Horizontal', icon: '↔️' },
+          { word: 'よむ', romaji: 'yomu', meaning: 'Leer', icon: '📖' },
+          { word: 'つよい', romaji: 'tsuyoi', meaning: 'Fuerte', icon: '💪' },
+          { word: 'よわい', romaji: 'yowai', meaning: 'Débil', icon: '🥀' },
+          { word: 'よやく', romaji: 'yoyaku', meaning: 'Reserva', icon: '📅' }
+        ]
+      },
+
+      // Fila R
+      {
+        kana: 'ら', romaji: 'ra', group: 'm_y_r_w', tricky: false,
+        similar: ['ち', 'う', 'ろ', 'る', 'さ', 'き', 'え'],
+        mnemonic: 'Un conejo ("ra-bbit") sentado con sus orejas.',
+        examples: [
+          { word: 'らいおん', romaji: 'raion', meaning: 'León', icon: '🦁' },
+          { word: 'らくがき', romaji: 'rakugaki', meaning: 'Garabato', icon: '🖍️' },
+          { word: 'さくら', romaji: 'sakura', meaning: 'Cerezo en flor', icon: '🌸' },
+          { word: 'そら', romaji: 'sora', meaning: 'Cielo', icon: '☁️' },
+          { word: 'らいねん', romaji: 'rainen', meaning: 'Próximo año', icon: '📆' },
+          { word: 'くらげ', romaji: 'kurage', meaning: 'Medusa', icon: '🪼' }
+        ]
+      },
+      {
+        kana: 'り', romaji: 'ri', group: 'm_y_r_w', tricky: false,
+        similar: ['い', 'け', 'に', 'し', 'は', 'か', 'こ'],
+        mnemonic: 'Dos juncos moviéndose en un río ("ri-ver").',
+        examples: [
+          { word: 'りんご', romaji: 'ringo', meaning: 'Manzana', icon: '🍎' },
+          { word: 'りす', romaji: 'risu', meaning: 'Ardilla', icon: '🐿️' },
+          { word: 'とり', romaji: 'tori', meaning: 'Pájaro', icon: '🐦' },
+          { word: 'もり', romaji: 'mori', meaning: 'Bosque', icon: '🌲' },
+          { word: 'りょうり', romaji: 'ryouri', meaning: 'Cocina / Comida', icon: '🍳' },
+          { word: 'くすり', romaji: 'kusuri', meaning: 'Medicina', icon: '💊' }
+        ]
+      },
+      {
+        kana: 'る', romaji: 'ru', group: 'm_y_r_w', tricky: true,
+        similar: ['ろ', 'そ', 'ね', 'れ', 'わ', 'う', 'ら'],
+        mnemonic: 'Como "ろ" pero termina con un rubí enrollado abajo.',
+        examples: [
+          { word: 'るす', romaji: 'rusu', meaning: 'Ausencia', icon: '🚪' },
+          { word: 'くるま', romaji: 'kuruma', meaning: 'Auto', icon: '🚗' },
+          { word: 'さる', romaji: 'saru', meaning: 'Mono', icon: '🐒' },
+          { word: 'よる', romaji: 'yoru', meaning: 'Noche', icon: '🌙' },
+          { word: 'みる', romaji: 'miru', meaning: 'Mirar / Ver', icon: '👀' },
+          { word: 'かえる', romaji: 'kaeru', meaning: 'Rana / Regresar', icon: '🐸' }
+        ]
+      },
+      {
+        kana: 'れ', romaji: 're', group: 'm_y_r_w', tricky: true,
+        similar: ['わ', 'ね', 'る', 'ろ', 'ぬ', 'め', 'し'],
+        mnemonic: 'Como "わ" y "ね", pero su punta final sale hacia afuera ("re-belde").',
+        examples: [
+          { word: 'れもん', romaji: 'remon', meaning: 'Limón', icon: '🍋' },
+          { word: 'れきし', romaji: 'rekishi', meaning: 'Historia', icon: '🏛️' },
+          { word: 'かれ', romaji: 'kare', meaning: 'Él', icon: '👦' },
+          { word: 'はれ', romaji: 'hare', meaning: 'Despejado / Soleado', icon: '☀️' },
+          { word: 'れいぞうこ', romaji: 'reizouko', meaning: 'Refrigerador', icon: '🧊' },
+          { word: 'れんしゅう', romaji: 'renshuu', meaning: 'Práctica / Entrenamiento', icon: '🎯' }
+        ]
+      },
+      {
+        kana: 'ろ', romaji: 'ro', group: 'm_y_r_w', tricky: true,
+        similar: ['る', 'そ', 'ら', 'う', 'ち', 'え', 'つ'],
+        mnemonic: 'Un número 3 abierto sin el rizo de "る" ("ro-bo" del rubí).',
+        examples: [
+          { word: 'ろうそく', romaji: 'rousoku', meaning: 'Vela', icon: '🕯️' },
+          { word: 'くろ', romaji: 'kuro', meaning: 'Negro', icon: '⚫' },
+          { word: 'しろ', romaji: 'shiro', meaning: 'Blanco', icon: '⚪' },
+          { word: 'こころ', romaji: 'kokoro', meaning: 'Corazón', icon: '💓' },
+          { word: 'ふくろ', romaji: 'fukuro', meaning: 'Bolsa', icon: '🛍️' },
+          { word: 'ひろい', romaji: 'hiroi', meaning: 'Amplio / Espacioso', icon: '🏟️' }
+        ]
+      },
+
+      // Fila W + N
+      {
+        kana: 'わ', romaji: 'wa', group: 'm_y_r_w', tricky: true,
+        similar: ['れ', 'ね', 'ぬ', 'め', 'る', 'ろ', 'ゆ'],
+        mnemonic: 'Una barriga redonda hacia adentro ("wa-termelon").',
+        examples: [
+          { word: 'わに', romaji: 'wani', meaning: 'Cocodrilo', icon: '🐊' },
+          { word: 'わたし', romaji: 'watashi', meaning: 'Yo', icon: '🙋' },
+          { word: 'かわ', romaji: 'kawa', meaning: 'Río', icon: '🏞️' },
+          { word: 'にわ', romaji: 'niwa', meaning: 'Jardín', icon: '🌻' },
+          { word: 'わかい', romaji: 'wakai', meaning: 'Joven', icon: '🧑' },
+          { word: 'わらう', romaji: 'warau', meaning: 'Reír', icon: '😄' }
+        ]
+      },
+      {
+        kana: 'を', romaji: 'wo', group: 'm_y_r_w', tricky: false,
+        similar: ['ち', 'さ', 'お', 'あ', 'た', 'な', 'ら'],
+        mnemonic: 'Un acróbata haciendo equilibrio (partícula gramatical "wo/o").',
+        examples: [
+          { word: 'みずをのむ', romaji: 'mizu wo nomu', meaning: 'Beber agua', icon: '💧' },
+          { word: 'ほんをよむ', romaji: 'hon wo yomu', meaning: 'Leer un libro', icon: '📖' },
+          { word: 'ごはんをたべる', romaji: 'gohan wo taberu', meaning: 'Comer comida', icon: '🍚' },
+          { word: 'おんがくをきく', romaji: 'ongaku wo kiku', meaning: 'Escuchar música', icon: '🎧' }
+        ]
+      },
+      {
+        kana: 'ん', romaji: 'n', group: 'm_y_r_w', tricky: false,
+        similar: ['え', 'し', 'く', 'そ', 'い', 'り', 'れ'],
+        mnemonic: 'Idéntica a una letra "n" cursiva minúscula.',
+        examples: [
+          { word: 'ほん', romaji: 'hon', meaning: 'Libro', icon: '📕' },
+          { word: 'ぱん', romaji: 'pan', meaning: 'Pan', icon: '🍞' },
+          { word: 'きりん', romaji: 'kirin', meaning: 'Jirafa', icon: '🦒' },
+          { word: 'でんしゃ', romaji: 'densha', meaning: 'Tren', icon: '🚆' },
+          { word: 'てんき', romaji: 'tenki', meaning: 'Clima', icon: '🌤️' },
+          { word: 'おんせん', romaji: 'onsen', meaning: 'Aguas termales', icon: '♨️' }
+        ]
+      }
+    ];
+
+    /**
+     * BANCO DE DATOS EDUCATIVO DE KANJI ESENCIALES (36 KANJIS JLPT N5)
+     * En Kanji, `romaji` representa su significado principal (clave para asociar memoria),
+     * y `reading` muestra sus lecturas Kun'yomi / On'yomi.
+     */
+    const KANJI_BANK = [
+      // Naturaleza y Elementos
+      {
+        kana: '日', romaji: 'Sol / Día', reading: 'ひ / ニチ', group: 'vowels_k_s', tricky: true,
+        similar: ['目', '白', '田', '月', '百', '口', '早'],
+        mnemonic: 'Una ventana cuadrada con un rayo de sol cruzando por el centro.',
+        examples: [
+          { word: '日本', romaji: 'nihon', meaning: 'Japón (origen del sol)', icon: '🇯🇵' },
+          { word: '日曜日', romaji: 'nichiyoubi', meaning: 'Domingo', icon: '☀️' },
+          { word: '今日', romaji: 'kyou', meaning: 'Hoy', icon: '📅' },
+          { word: '毎日', romaji: 'mainichi', meaning: 'Todos los días', icon: '🗓️' }
+        ]
+      },
+      {
+        kana: '月', romaji: 'Luna / Mes', reading: 'つき / ゲツ', group: 'vowels_k_s', tricky: true,
+        similar: ['日', '目', '円', '用', '明', '肉', '週'],
+        mnemonic: 'Una luna creciente con dos nubes cruzándola.',
+        examples: [
+          { word: '月曜日', romaji: 'getsuyoubi', meaning: 'Lunes', icon: '🌙' },
+          { word: '一月', romaji: 'ichigatsu', meaning: 'Enero', icon: '🎍' },
+          { word: '今月', romaji: 'kongetsu', meaning: 'Este mes', icon: '📆' },
+          { word: '満月', romaji: 'mangetsu', meaning: 'Luna llena', icon: '🌕' }
+        ]
+      },
+      {
+        kana: '水', romaji: 'Agua', reading: 'みず / スイ', group: 'vowels_k_s', tricky: true,
+        similar: ['木', '火', '氷', '永', '川', '雨', '海'],
+        mnemonic: 'Un río central con salpicaduras de agua a ambos lados.',
+        examples: [
+          { word: '水曜日', romaji: 'suiyoubi', meaning: 'Miércoles', icon: '💧' },
+          { word: 'お水', romaji: 'omizu', meaning: 'Agua fresca', icon: '🥤' },
+          { word: '水泳', romaji: 'suiei', meaning: 'Natación', icon: '🏊' },
+          { word: '水道', romaji: 'suidou', meaning: 'Agua corriente', icon: '🚰' }
+        ]
+      },
+      {
+        kana: '火', romaji: 'Fuego', reading: 'ひ / カ', group: 'vowels_k_s', tricky: true,
+        similar: ['人', '大', '水', '木', '犬', '太', '天'],
+        mnemonic: 'Una persona (人) con chispas saltando a los lados: ¡fuego!',
+        examples: [
+          { word: '火曜日', romaji: 'kayoubi', meaning: 'Martes', icon: '🔥' },
+          { word: '火山', romaji: 'kazan', meaning: 'Volcán', icon: '🌋' },
+          { word: '花火', romaji: 'hanabi', meaning: 'Fuegos artificiales', icon: '🎆' },
+          { word: '火事', romaji: 'kaji', meaning: 'Incendio', icon: '🚒' }
+        ]
+      },
+      {
+        kana: '木', romaji: 'Árbol / Madera', reading: 'き / モク', group: 'vowels_k_s', tricky: true,
+        similar: ['本', '体', '休', '林', '森', '水', '大'],
+        mnemonic: 'Un tronco vertical, ramas horizontales y raíces abiertas abajo.',
+        examples: [
+          { word: '木曜日', romaji: 'mokuyoubi', meaning: 'Jueves', icon: '🌳' },
+          { word: '木漏れ日', romaji: 'komorebi', meaning: 'Luz entre los árboles', icon: '🌿' },
+          { word: '大木', romaji: 'taiboku', meaning: 'Árbol gigante', icon: '🌲' },
+          { word: '木刀', romaji: 'bokutou', meaning: 'Espada de madera', icon: '⚔️' }
+        ]
+      },
+      {
+        kana: '山', romaji: 'Montaña', reading: 'やま / サン', group: 'vowels_k_s', tricky: false,
+        similar: ['川', '出', '岩', '島', '石', '土', '上'],
+        mnemonic: 'Tres picos de una cordillera montañosa con el pico más alto al centro.',
+        examples: [
+          { word: '富士山', romaji: 'fujisan', meaning: 'Monte Fuji', icon: '🗻' },
+          { word: '火山', romaji: 'kazan', meaning: 'Volcán', icon: '🌋' },
+          { word: '登山', romaji: 'tozan', meaning: 'Montañismo', icon: '🥾' },
+          { word: '山道', romaji: 'yamamichi', meaning: 'Sendero de montaña', icon: '⛰️' }
+        ]
+      },
+      {
+        kana: '川', romaji: 'Río', reading: 'かわ / セン', group: 'vowels_k_s', tricky: false,
+        similar: ['山', '水', '州', '順', '雨', '海', '池'],
+        mnemonic: 'Tres corrientes de agua fluyendo entre las orillas de un río.',
+        examples: [
+          { word: '小川', romaji: 'ogawa', meaning: 'Arroyo', icon: '🏞️' },
+          { word: '川口', romaji: 'kawaguchi', meaning: 'Desembocadura de río', icon: '🌊' },
+          { word: '天の川', romaji: 'amanogawa', meaning: 'Vía Láctea (río celestial)', icon: '🌌' },
+          { word: '川岸', romaji: 'kawagishi', meaning: 'Orilla del río', icon: '🦆' }
+        ]
+      },
+      {
+        kana: '雨', romaji: 'Lluvia', reading: 'あめ / ウ', group: 'vowels_k_s', tricky: false,
+        similar: ['雪', '雲', '電', '水', '天', '空', '風'],
+        mnemonic: 'Una ventana con cuatro gotas de lluvia cayendo del cielo.',
+        examples: [
+          { word: '大雨', romaji: 'ooame', meaning: 'Lluvia fuerte / Tormenta', icon: '🌧️' },
+          { word: '雨天', romaji: 'uten', meaning: 'Clima lluvioso', icon: '☔' },
+          { word: '梅雨', romaji: 'tsuyu', meaning: 'Temporada de lluvias', icon: '🐸' },
+          { word: '小雨', romaji: 'kosame', meaning: 'Llovizna', icon: '🌦️' }
+        ]
+      },
+      {
+        kana: '花', romaji: 'Flor', reading: 'はな / カ', group: 'vowels_k_s', tricky: false,
+        similar: ['草', '茶', '薬', '菜', '葉', '木', '森'],
+        mnemonic: 'El radical de hierba arriba (艹) y transformación abajo: una flor brotando.',
+        examples: [
+          { word: '花火', romaji: 'hanabi', meaning: 'Fuegos artificiales', icon: '🎆' },
+          { word: '花見', romaji: 'hanami', meaning: 'Contemplar flores de cerezo', icon: '🌸' },
+          { word: '花屋', romaji: 'hanaya', meaning: 'Floristería', icon: '💐' },
+          { word: '生け花', romaji: 'ikebana', meaning: 'Arreglo floral japonés', icon: '🌺' }
+        ]
+      },
+
+      // Personas y Cuerpo
+      {
+        kana: '人', romaji: 'Persona', reading: 'ひと / ジン・ニン', group: 't_n_h', tricky: true,
+        similar: ['入', '八', '大', '火', '夫', '天', '父'],
+        mnemonic: 'Una silueta humana caminando de perfil con dos piernas.',
+        examples: [
+          { word: '日本人', romaji: 'nihonjin', meaning: 'Persona japonesa', icon: '🇯🇵' },
+          { word: '一人', romaji: 'hitori', meaning: 'Una persona / Solo', icon: '🧍' },
+          { word: '大人', romaji: 'otona', meaning: 'Adulto', icon: '🧑' },
+          { word: '人気', romaji: 'ninki', meaning: 'Popularidad', icon: '⭐' }
+        ]
+      },
+      {
+        kana: '口', romaji: 'Boca', reading: 'くち / コウ', group: 't_n_h', tricky: true,
+        similar: ['日', '目', '田', '中', '品', '言', '石'],
+        mnemonic: 'Un cuadrado abierto literalmente como una boca diciendo "¡O!".',
+        examples: [
+          { word: '入り口', romaji: 'iriguchi', meaning: 'Entrada', icon: '🚪' },
+          { word: '出口', romaji: 'deguchi', meaning: 'Salida', icon: '🚶' },
+          { word: '人口', romaji: 'jinkou', meaning: 'Población', icon: '🏙️' },
+          { word: '悪口', romaji: 'waruguchi', meaning: 'Insulto / Hablar mal', icon: '🗣️' }
+        ]
+      },
+      {
+        kana: '目', romaji: 'Ojo', reading: 'め / モク', group: 't_n_h', tricky: true,
+        similar: ['日', '白', '自', '見', '耳', '口', '貝'],
+        mnemonic: 'Un ojo puesto en vertical con dos líneas interiores como pupila.',
+        examples: [
+          { word: '目的', romaji: 'mokuteki', meaning: 'Objetivo / Propósito', icon: '🎯' },
+          { word: '目覚まし', romaji: 'mezamashi', meaning: 'Despertador', icon: '⏰' },
+          { word: '一番目', romaji: 'ichibanme', meaning: 'El primero', icon: '🥇' },
+          { word: '目立つ', romaji: 'medatsu', meaning: 'Destacar / Llamar la atención', icon: '👀' }
+        ]
+      },
+      {
+        kana: '耳', romaji: 'Oreja / Oído', reading: 'みみ / ジ', group: 't_n_h', tricky: false,
+        similar: ['目', '聞', '取', '職', '自', '身', '手'],
+        mnemonic: 'El contorno de una oreja humana con los pliegues internos.',
+        examples: [
+          { word: '耳鼻科', romaji: 'jibika', meaning: 'Otorrinolaringología', icon: '🩺' },
+          { word: '初耳', romaji: 'hatsumimi', meaning: 'Primera vez que lo oigo', icon: '👂' },
+          { word: '耳栓', romaji: 'mimisen', meaning: 'Tapones para los oídos', icon: '🔇' },
+          { word: '空耳', romaji: 'soramimi', meaning: 'Oír cosas imaginarias', icon: '🎶' }
+        ]
+      },
+      {
+        kana: '手', romaji: 'Mano', reading: 'て / シュ', group: 't_n_h', tricky: false,
+        similar: ['毛', '牛', '年', '千', '午', '指', '持'],
+        mnemonic: 'Los dedos de una mano abierta con la palma abajo.',
+        examples: [
+          { word: '手紙', romaji: 'tegami', meaning: 'Carta', icon: '✉️' },
+          { word: '上手', romaji: 'jouzu', meaning: 'Hábil / Bueno en algo', icon: '👏' },
+          { word: '歌手', romaji: 'kashu', meaning: 'Cantante', icon: '🎤' },
+          { word: 'お手洗い', romaji: 'otearai', meaning: 'Baño / Lavabo', icon: '🧼' }
+        ]
+      },
+      {
+        kana: '足', romaji: 'Pie / Pierna / Bastar', reading: 'あし / ソク', group: 't_n_h', tricky: false,
+        similar: ['走', '路', '起', '止', '歩', '手', '体'],
+        mnemonic: 'Una rodilla arriba (口) y una pierna dando un paso abajo.',
+        examples: [
+          { word: '遠足', romaji: 'ensoku', meaning: 'Excursión', icon: '🎒' },
+          { word: '足りる', romaji: 'tariru', meaning: 'Ser suficiente', icon: '✅' },
+          { word: '足音', romaji: 'ashioto', meaning: 'Sonido de pasos', icon: '👣' },
+          { word: '一足', romaji: 'issoku', meaning: 'Un par de zapatos', icon: '👟' }
+        ]
+      },
+      {
+        kana: '子', romaji: 'Niño / Hijo', reading: 'こ / シ', group: 't_n_h', tricky: false,
+        similar: ['字', '学', '好', '女', '男', '母', '父'],
+        mnemonic: 'Un bebé envuelto con los bracitos extendidos.',
+        examples: [
+          { word: '子ども', romaji: 'kodomo', meaning: 'Niño / Niña', icon: '🧒' },
+          { word: '女の子', romaji: 'onnanoko', meaning: 'Chica / Niña', icon: '👧' },
+          { word: '男の子', romaji: 'otokonoko', meaning: 'Chico / Niño', icon: '👦' },
+          { word: '帽子', romaji: 'boushi', meaning: 'Sombrero / Gorra', icon: '🧢' }
+        ]
+      },
+      {
+        kana: '女', romaji: 'Mujer', reading: 'おんな / ジョ', group: 't_n_h', tricky: false,
+        similar: ['母', '安', '好', '妹', '姉', '子', '男'],
+        mnemonic: 'Una figura elegante haciendo una reverencia.',
+        examples: [
+          { word: '女性', romaji: 'josei', meaning: 'Mujer / Femenino', icon: '👩' },
+          { word: '彼女', romaji: 'kanojo', meaning: 'Ella / Novia', icon: '💃' },
+          { word: '少女', romaji: 'shoujo', meaning: 'Chica joven', icon: '🎀' },
+          { word: '女王', romaji: 'joou', meaning: 'Reina', icon: '👑' }
+        ]
+      },
+      {
+        kana: '男', romaji: 'Hombre', reading: 'おとこ / ダン', group: 't_n_h', tricky: false,
+        similar: ['力', '田', '勇', '女', '父', '兄', '弟'],
+        mnemonic: 'Fuerza (力) trabajando en el campo de arroz (田): hombre.',
+        examples: [
+          { word: '男性', romaji: 'dansei', meaning: 'Hombre / Masculino', icon: '👨' },
+          { word: '長男', romaji: 'chounan', meaning: 'Hijo mayor', icon: '🧑' },
+          { word: '男女', romaji: 'danjo', meaning: 'Hombres y mujeres', icon: '🚻' },
+          { word: '男の子', romaji: 'otokonoko', meaning: 'Niño varón', icon: '👦' }
+        ]
+      },
+
+      // Tamaño, Posición y Conceptos Clave
+      {
+        kana: '大', romaji: 'Grande', reading: 'おお(きい) / ダイ', group: 'm_y_r_w', tricky: true,
+        similar: ['犬', '太', '天', '夫', '人', '小', '木'],
+        mnemonic: 'Una persona (人) abriendo los brazos bien anchos: "¡así de grande!".',
+        examples: [
+          { word: '大学', romaji: 'daigaku', meaning: 'Universidad', icon: '🎓' },
+          { word: '大きい', romaji: 'ookii', meaning: 'Grande', icon: '🐘' },
+          { word: '大切', romaji: 'taisetsu', meaning: 'Importante / Valioso', icon: '💎' },
+          { word: '大会', romaji: 'taikai', meaning: 'Torneo / Convención', icon: '🏆' }
+        ]
+      },
+      {
+        kana: '小', romaji: 'Pequeño', reading: 'ちい(さい) / ショウ', group: 'm_y_r_w', tricky: true,
+        similar: ['少', '水', '大', '心', '川', '中', '木'],
+        mnemonic: 'Algo diminuto dividido en tres pizcas pequeñas.',
+        examples: [
+          { word: '小学校', romaji: 'shougakkou', meaning: 'Escuela primaria', icon: '🏫' },
+          { word: '小さい', romaji: 'chiisai', meaning: 'Pequeño', icon: '🐜' },
+          { word: '小説', romaji: 'shousetsu', meaning: 'Novela (libro)', icon: '📖' },
+          { word: '小鳥', romaji: 'kotori', meaning: 'Pajarito', icon: '🐤' }
+        ]
+      },
+      {
+        kana: '中', romaji: 'Centro / Dentro', reading: 'なか / チュウ', group: 'm_y_r_w', tricky: false,
+        similar: ['口', '虫', '串', '申', '由', '田', '日'],
+        mnemonic: 'Una flecha atravesando justo el centro de una caja.',
+        examples: [
+          { word: '中国', romaji: 'chuugoku', meaning: 'China', icon: '🇨🇳' },
+          { word: '中学校', romaji: 'chuugakkou', meaning: 'Escuela secundaria', icon: '🎒' },
+          { word: '一日中', romaji: 'ichinichijuu', meaning: 'Todo el día', icon: '⏳' },
+          { word: '中心', romaji: 'chuushin', meaning: 'Centro / Corazón', icon: '🎯' }
+        ]
+      },
+      {
+        kana: '上', romaji: 'Arriba / Subir', reading: 'うえ / ジョウ', group: 'm_y_r_w', tricky: true,
+        similar: ['下', '止', '正', '土', '山', '中', '立'],
+        mnemonic: 'Una señal apuntando hacia arriba por encima del suelo.',
+        examples: [
+          { word: '上手', romaji: 'jouzu', meaning: 'Hábil / Experto', icon: '🌟' },
+          { word: '屋上', romaji: 'okujou', meaning: 'Azotea', icon: '🏙️' },
+          { word: '上がる', romaji: 'agaru', meaning: 'Subir', icon: '⬆️' },
+          { word: '年上', romaji: 'toshiue', meaning: 'Mayor de edad', icon: '👵' }
+        ]
+      },
+      {
+        kana: '下', romaji: 'Abajo / Bajar', reading: 'した / カ・ゲ', group: 'm_y_r_w', tricky: true,
+        similar: ['上', '不', 'ト', '卞', '中', '土', '正'],
+        mnemonic: 'Una raíz colgando por debajo de la línea del suelo.',
+        examples: [
+          { word: '地下鉄', romaji: 'chikatetsu', meaning: 'Metro / Subterráneo', icon: '🚇' },
+          { word: '下手', romaji: 'heta', meaning: 'Torpe / Sin práctica', icon: '😅' },
+          { word: '靴下', romaji: 'kutsushita', meaning: 'Calcetines', icon: '🧦' },
+          { word: '下さい', romaji: 'kudasai', meaning: 'Por favor (deme)', icon: '🙏' }
+        ]
+      },
+      {
+        kana: '本', romaji: 'Libro / Origen', reading: 'もと / ホン', group: 'm_y_r_w', tricky: true,
+        similar: ['木', '体', '休', '林', '大', '犬', '太'],
+        mnemonic: 'Un árbol (木) con una marca en su raíz: el origen del papel y los libros.',
+        examples: [
+          { word: '日本', romaji: 'nihon', meaning: 'Japón', icon: '🗾' },
+          { word: '本屋', romaji: 'honya', meaning: 'Librería', icon: '📚' },
+          { word: '本当', romaji: 'hontou', meaning: 'Verdad / Realmente', icon: '❗' },
+          { word: '絵本', romaji: 'ehon', meaning: 'Libro ilustrado', icon: '📕' }
+        ]
+      },
+      {
+        kana: '犬', romaji: 'Perro', reading: 'いぬ / ケン', group: 'm_y_r_w', tricky: true,
+        similar: ['大', '太', '天', '夫', '木', '本', '火'],
+        mnemonic: 'Como Grande (大) pero con una orejita o cola extra arriba a la derecha.',
+        examples: [
+          { word: '子犬', romaji: 'koinu', meaning: 'Cachorro', icon: '🐶' },
+          { word: '番犬', romaji: 'banken', meaning: 'Perro guardián', icon: '🐕' },
+          { word: '盲導犬', romaji: 'moudouken', meaning: 'Perro guía', icon: '🦮' },
+          { word: '野良犬', romaji: 'norainu', meaning: 'Perro callejero', icon: '🐾' }
+        ]
+      },
+      {
+        kana: '学', romaji: 'Estudiar / Ciencia', reading: 'まな(ぶ) / ガク', group: 'm_y_r_w', tricky: false,
+        similar: ['字', '子', '校', '覚', '文', '書', '読'],
+        mnemonic: 'Un niño (子) bajo un techo con chispas de conocimiento arriba.',
+        examples: [
+          { word: '学生', romaji: 'gakusei', meaning: 'Estudiante', icon: '🎓' },
+          { word: '学校', romaji: 'gakkou', meaning: 'Escuela', icon: '🏫' },
+          { word: '大学', romaji: 'daigaku', meaning: 'Universidad', icon: '🏛️' },
+          { word: '科学', romaji: 'kagaku', meaning: 'Ciencia', icon: '🔬' }
+        ]
+      },
+      {
+        kana: '生', romaji: 'Vida / Nacer', reading: 'い(きる) / セイ', group: 'm_y_r_w', tricky: false,
+        similar: ['牛', '年', '主', '王', '土', '先', '星'],
+        mnemonic: 'Una planta brotando con fuerza desde la tierra.',
+        examples: [
+          { word: '先生', romaji: 'sensei', meaning: 'Maestro / Profesor', icon: '👨‍🏫' },
+          { word: '学生', romaji: 'gakusei', meaning: 'Estudiante', icon: '🧑‍🎓' },
+          { word: '誕生日', romaji: 'tanjoubi', meaning: 'Cumpleaños', icon: '🎂' },
+          { word: '生活', romaji: 'seikatsu', meaning: 'Vida cotidiana', icon: '🏡' }
+        ]
+      },
+
+      // Números y Dinero
+      {
+        kana: '一', romaji: 'Uno (1)', reading: 'ひと(つ) / イチ', group: 'vowels_k_s', tricky: false,
+        similar: ['二', '三', '十', '七', '川', '工', '土'],
+        mnemonic: 'Un solo trazo horizontal: el número 1.',
+        examples: [
+          { word: '一人', romaji: 'hitori', meaning: 'Una persona', icon: '1️⃣' },
+          { word: '一番', romaji: 'ichiban', meaning: 'Número uno / El mejor', icon: '🥇' },
+          { word: '一月', romaji: 'ichigatsu', meaning: 'Enero', icon: '🎍' },
+          { word: '一日', romaji: 'tsuitachi', meaning: 'Primer día del mes', icon: '📅' }
+        ]
+      },
+      {
+        kana: '二', romaji: 'Dos (2)', reading: 'ふた(つ) / ニ', group: 'vowels_k_s', tricky: false,
+        similar: ['一', '三', '工', '土', '王', '五', '六'],
+        mnemonic: 'Dos trazos horizontales paralelos: el número 2.',
+        examples: [
+          { word: '二人', romaji: 'futari', meaning: 'Dos personas / Pareja', icon: '2️⃣' },
+          { word: '二月', romaji: 'nigatsu', meaning: 'Febrero', icon: '❄️' },
+          { word: '二十歳', romaji: 'hatachi', meaning: '20 años de edad', icon: '🎉' },
+          { word: '二階', romaji: 'nikai', meaning: 'Segundo piso', icon: '🏢' }
+        ]
+      },
+      {
+        kana: '三', romaji: 'Tres (3)', reading: 'みっ(つ) / サン', group: 'vowels_k_s', tricky: false,
+        similar: ['一', '二', '王', '五', '川', '玉', '主'],
+        mnemonic: 'Tres líneas horizontales apiladas: el número 3.',
+        examples: [
+          { word: '三月', romaji: 'sangatsu', meaning: 'Marzo', icon: '3️⃣' },
+          { word: '三人', romaji: 'sannin', meaning: 'Tres personas', icon: '👨‍👩‍👦' },
+          { word: '三角形', romaji: 'sankakkei', meaning: 'Triángulo', icon: '🔺' },
+          { word: '三日', romaji: 'mikka', meaning: 'Día 3 del mes', icon: '📆' }
+        ]
+      },
+      {
+        kana: '円', romaji: 'Yen / Círculo', reading: 'まる / エン', group: 'm_y_r_w', tricky: false,
+        similar: ['月', '日', '目', '内', '同', '用', '国'],
+        mnemonic: 'Una moneda redonda con brillo: el Yen japonés (¥).',
+        examples: [
+          { word: '百円', romaji: 'hyakuen', meaning: '100 yenes', icon: '💴' },
+          { word: '千円', romaji: 'senen', meaning: '1,000 yenes', icon: '💵' },
+          { word: '一万円', romaji: 'ichimanen', meaning: '10,000 yenes', icon: '💰' },
+          { word: '円高', romaji: 'endaka', meaning: 'Yen fuerte', icon: '📈' }
+        ]
+      },
+      {
+        kana: '食', romaji: 'Comer / Comida', reading: 'た(べる) / ショク', group: 't_n_h', tricky: false,
+        similar: ['飲', '飯', '館', '養', '良', '人', '今'],
+        mnemonic: 'Un techo sobre un tazón de arroz: la hora de comer.',
+        examples: [
+          { word: '食べる', romaji: 'taberu', meaning: 'Comer', icon: '🍽️' },
+          { word: '食べ物', romaji: 'tabemono', meaning: 'Comida', icon: '🍱' },
+          { word: '朝食', romaji: 'choushoku', meaning: 'Desayuno', icon: '🥐' },
+          { word: '食堂', romaji: 'shokudou', meaning: 'Comedor / Cafetería', icon: '🍜' }
+        ]
+      },
+      {
+        kana: '飲', romaji: 'Beber', reading: 'の(む) / イン', group: 't_n_h', tricky: false,
+        similar: ['食', '飯', '館', '次', '歌', '吹', '水'],
+        mnemonic: 'El radical de alimento a la izquierda y una persona abriendo la boca para beber.',
+        examples: [
+          { word: '飲む', romaji: 'nomu', meaning: 'Beber', icon: '🥤' },
+          { word: '飲み物', romaji: 'nomimono', meaning: 'Bebida', icon: '🧃' },
+          { word: '飲食店', romaji: 'inshokuten', meaning: 'Restaurante', icon: '🏮' },
+          { word: '飲み放題', romaji: 'nomihoudai', meaning: 'Barra libre', icon: '🍻' }
+        ]
+      },
+      {
+        kana: '車', romaji: 'Coche / Rueda', reading: 'くるま / シャ', group: 'm_y_r_w', tricky: false,
+        similar: ['東', '重', '軍', '連', '電', '転', '駅'],
+        mnemonic: 'Un carro visto desde arriba con su eje central y dos ruedas.',
+        examples: [
+          { word: '電車', romaji: 'densha', meaning: 'Tren eléctrico', icon: '🚆' },
+          { word: '自動車', romaji: 'jidousha', meaning: 'Automóvil', icon: '🚗' },
+          { word: '自転車', romaji: 'jitensha', meaning: 'Bicicleta', icon: '🚲' },
+          { word: '駐車場', romaji: 'chuushajou', meaning: 'Estacionamiento', icon: '🅿️' }
+        ]
+      },
+      {
+        kana: '電', romaji: 'Electricidad', reading: 'デン', group: 'm_y_r_w', tricky: false,
+        similar: ['雨', '雪', '雲', '雷', '車', '話', '気'],
+        mnemonic: 'Nubes de lluvia (雨) arriba y un rayo eléctrico abajo.',
+        examples: [
+          { word: '電車', romaji: 'densha', meaning: 'Tren', icon: '🚄' },
+          { word: '電話', romaji: 'denwa', meaning: 'Teléfono', icon: '📞' },
+          { word: '電気', romaji: 'denki', meaning: 'Electricidad / Luz', icon: '💡' },
+          { word: '電池', romaji: 'denchi', meaning: 'Batería / Pila', icon: '🔋' }
+        ]
+      },
+      {
+        kana: '国', romaji: 'País', reading: 'くに / コク', group: 'm_y_r_w', tricky: false,
+        similar: ['園', '図', '回', '団', '円', '王', '玉'],
+        mnemonic: 'Una joya valiosa (玉) protegida dentro de fronteras cuadradas.',
+        examples: [
+          { word: '外国', romaji: 'gaikoku', meaning: 'País extranjero', icon: '🌍' },
+          { word: '外国人', romaji: 'gaikokujin', meaning: 'Extranjero', icon: '🧳' },
+          { word: '中国', romaji: 'chuugoku', meaning: 'China', icon: '🇨🇳' },
+          { word: '国語', romaji: 'kokugo', meaning: 'Idioma nacional', icon: '🗾' }
+        ]
+      }
+    ];
+
+    // Etiquetas de script y acceso al banco activo
+    const SCRIPT_META = {
+      hiragana: { label: 'Hiragana', icon: 'あ', filename: 'kana-quest-hiragana-dojo.html' },
+      katakana: { label: 'Katakana', icon: 'ア', filename: 'kana-quest-katakana-dojo.html' },
+      kanji:    { label: 'Kanji',    icon: '漢', filename: 'kana-quest-kanji-dojo.html' },
+      both:     { label: 'Dojo Total', icon: 'あア漢', filename: 'kana-quest-dojo-total.html' }
+    };
+
+    function getActiveBank() {
+      if (state.scriptType === 'katakana') return KATAKANA_BANK;
+      if (state.scriptType === 'kanji') return KANJI_BANK;
+      if (state.scriptType === 'both') return [...HIRAGANA_BANK, ...KATAKANA_BANK, ...KANJI_BANK];
+      return HIRAGANA_BANK;
+    }
+
+    /**
+     * ESTADO GLOBAL DE LA APLICACIÓN
+     */
+    const state = {
+      scriptType: 'hiragana',     // 'hiragana' | 'katakana' | 'kanji' | 'both'
+      optionLimit: 4,             // N opciones visibles en pantalla (3, 4 o 6)
+      gameMode: 'word-fill',      // Por defecto: completar el espacio en blanco de una palabra
+      groupFilter: 'all',         // Filtro de subconjunto
+      smartDistractors: true,     // Usar banco de similares antes de aleatorios
+      blitzTimer: false,          // Temporizador relámpago de 10s por pregunta
+      soundEnabled: true,
+      darkMode: true,             // Tema oscuro activado por defecto
+
+      // Estado de sesión
+      score: 0,
+      streak: 0,
+      bestStreak: 0,
+      lives: 5,
+      maxLives: 5,
+      xp: 0,
+      level: 1,
+      totalAnswered: 0,
+      correctAnswered: 0,
+      hintCharges: 2,
+      masteredKanas: new Set(),
+      weakKanas: new Map(),       // Mapa kana -> contador de fallos para repaso espaciado (SRS)
+
+      // Pregunta actual y temporizador
+      currentItem: null,
+      currentModeResolved: 'kana-to-romaji',
+      currentExample: null,
+      lastExampleWord: null,
+      lastKana: null,
+      currentOptions: [],
+      answered: false,
+      timerId: null,
+      timeLeftMs: 10000
+    };
+
+    /**
+     * UTILIDADES DE BARAJADO Y SELECCIÓN ALEATORIA
+     */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function pickRandom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    /**
+     * SÍNTESIS DE AUDIO CON TONE.JS + VOZ JAPONESA NATIVA
+     */
+    let synth = null;
+    async function playFx(type) {
+      if (!state.soundEnabled) return;
+      try {
+        if (Tone.context.state !== 'running') {
+          await Tone.start();
+        }
+        if (!synth) {
+          synth = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: 'triangle' },
+            envelope: { attack: 0.01, decay: 0.14, sustain: 0.04, release: 0.25 }
+          }).toDestination();
+          synth.volume.value = -10;
+        }
+        const now = Tone.now();
+        if (type === 'correct') {
+          synth.triggerAttackRelease('C5', '16n', now);
+          synth.triggerAttackRelease('E5', '16n', now + 0.06);
+          synth.triggerAttackRelease('G5', '8n', now + 0.12);
+        } else if (type === 'wrong') {
+          synth.triggerAttackRelease('E3', '8n', now);
+          synth.triggerAttackRelease('Eb3', '4n', now + 0.11);
+        } else if (type === 'click') {
+          synth.triggerAttackRelease('A5', '32n', now);
+        } else if (type === 'hint') {
+          synth.triggerAttackRelease('D5', '32n', now);
+          synth.triggerAttackRelease('A5', '16n', now + 0.06);
+        }
+      } catch (e) {
+        // Ignorar si el navegador requiere gesto previo
+      }
+    }
+
+    function speakJapanese(text) {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'ja-JP';
+        utter.rate = 0.88;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        // Fallback silencioso
+      }
+    }
+
+    /**
+     * GESTIÓN DE TEMPORIZADOR RELÁMPAGO
+     */
+    function stopQuestionTimer() {
+      if (state.timerId) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+    }
+
+    function startQuestionTimer() {
+      stopQuestionTimer();
+      const track = document.getElementById('timer-track');
+      const fill = document.getElementById('timer-fill');
+
+      if (!state.blitzTimer) {
+        track.classList.add('hidden');
+        return;
+      }
+
+      track.classList.remove('hidden');
+      const totalMs = 10000;
+      state.timeLeftMs = totalMs;
+      fill.style.width = '100%';
+
+      state.timerId = setInterval(() => {
+        if (state.answered) {
+          stopQuestionTimer();
+          return;
+        }
+        state.timeLeftMs -= 100;
+        const pct = Math.max(0, (state.timeLeftMs / totalMs) * 100);
+        fill.style.width = `${pct}%`;
+
+        if (state.timeLeftMs <= 0) {
+          stopQuestionTimer();
+          handleTimeout();
+        }
+      }, 100);
+    }
+
+    function handleTimeout() {
+      if (state.answered) return;
+      // Simular fallo por tiempo agotado
+      const wrongIdx = state.currentOptions.findIndex(o => !o.isCorrect);
+      handleAnswer(wrongIdx >= 0 ? wrongIdx : 0, true);
+    }
+
+    /**
+     * MOTOR DE PREGUNTAS CON SRS (REPASO INTELIGENTE), LÍMITE Y BARAJADO
+     */
+    function getFilteredPool() {
+      const bank = getActiveBank();
+      if (state.groupFilter === 'all') return bank;
+      if (state.groupFilter === 'tricky') {
+        return bank.filter(item => item.tricky);
+      }
+      if (state.groupFilter === 'weak') {
+        const weakList = bank.filter(item => (state.weakKanas.get(item.kana) || 0) > 0);
+        return weakList.length > 0 ? weakList : bank;
+      }
+      return bank.filter(item => item.group === state.groupFilter);
+    }
+
+    function selectTargetWithSRS(pool) {
+      const candidates = pool.filter(k => k.kana !== state.lastKana);
+      const activePool = candidates.length > 0 ? candidates : pool;
+
+      // Ponderar más los kanas con fallos previos (SRS ligero)
+      const weighted = [];
+      for (const item of activePool) {
+        const weight = 1 + (state.weakKanas.get(item.kana) || 0) * 3;
+        for (let i = 0; i < weight; i++) {
+          weighted.push(item);
+        }
+      }
+      return pickRandom(weighted);
+    }
+
+    function selectRandomExample(item, avoidWord = null) {
+      if (item.examples.length <= 1) return item.examples[0];
+      const candidates = item.examples.filter(ex => ex.word !== avoidWord);
+      return pickRandom(candidates.length > 0 ? candidates : item.examples);
+    }
+
+    function buildQuestion() {
+      stopQuestionTimer();
+      const pool = getFilteredPool();
+      const target = selectTargetWithSRS(pool);
+
+      state.currentItem = target;
+      state.lastKana = target.kana;
+      state.answered = false;
+
+      // Resolver modalidad
+      if (state.gameMode === 'mixed') {
+        const modes = ['kana-to-romaji', 'word-fill', 'audio-listen'];
+        state.currentModeResolved = pickRandom(modes);
+      } else {
+        state.currentModeResolved = state.gameMode;
+      }
+
+      // Sortear ejemplo de palabra al azar
+      state.currentExample = selectRandomExample(target, state.lastExampleWord);
+      state.lastExampleWord = state.currentExample.word;
+
+      // Construir banco amplio de distractoras candidatas
+      const activeBank = getActiveBank();
+      let distractorCandidates = [];
+      if (state.smartDistractors && target.similar && target.similar.length > 0) {
+        distractorCandidates = target.similar
+          .map(kChar => activeBank.find(x => x.kana === kChar))
+          .filter(Boolean);
+      }
+
+      const extraPool = shuffleArray(activeBank.filter(x => x.kana !== target.kana));
+      for (const candidate of extraPool) {
+        if (!distractorCandidates.some(d => d.kana === candidate.kana)) {
+          distractorCandidates.push(candidate);
+        }
+        if (distractorCandidates.length >= 9) break;
+      }
+
+      // Extraer (optionLimit - 1) distractoras y barajar con la correcta
+      const chosenDistractors = shuffleArray(distractorCandidates).slice(0, state.optionLimit - 1);
+      const showKanaInOptions = state.currentModeResolved !== 'kana-to-romaji';
+
+      const rawOptions = [
+        {
+          id: target.kana,
+          isCorrect: true,
+          label: showKanaInOptions ? target.kana : target.romaji,
+          sublabel: showKanaInOptions ? target.romaji : target.kana
+        },
+        ...chosenDistractors.map(d => ({
+          id: d.kana,
+          isCorrect: false,
+          label: showKanaInOptions ? d.kana : d.romaji,
+          sublabel: showKanaInOptions ? d.romaji : d.kana
+        }))
+      ];
+
+      state.currentOptions = shuffleArray(rawOptions);
+      renderQuestion(distractorCandidates.length + 1);
+      startQuestionTimer();
+
+      // Si es modo Solo Audio, reproducir automáticamente el sonido
+      if (state.currentModeResolved === 'audio-listen') {
+        setTimeout(() => speakJapanese(target.kana), 220);
+      }
+    }
+
+    /**
+     * RENDERIZADO DE INTERFAZ
+     */
+    function renderExampleCard(revealRomaji = false) {
+      const ex = state.currentExample;
+      const targetKana = state.currentItem.kana;
+      const wordEl = document.getElementById('example-word-jp');
+      const hideTargetInWord = (state.currentModeResolved === 'word-fill' || state.currentModeResolved === 'audio-listen') && !state.answered;
+
+      const chars = Array.from(ex.word);
+      let replacedFirst = false;
+
+      const wordSpans = chars.map(ch => {
+        if (ch === targetKana && !replacedFirst) {
+          replacedFirst = true;
+          if (hideTargetInWord) {
+            return `<span class="inline-block px-2.5 py-0.5 mx-0.5 rounded-xl bg-rose-500/15 border-2 border-dashed border-rose-500 text-rose-500 dark:text-rose-400 animate-pulse">＿</span>`;
+          }
+          return `<span class="text-rose-600 dark:text-rose-400 underline decoration-rose-400 decoration-2 underline-offset-4">${ch}</span>`;
+        }
+        return `<span>${ch}</span>`;
+      }).join('');
+
+      const iconBadge = ex.icon ? `<span class="text-2xl sm:text-3xl shrink-0" aria-hidden="true">${ex.icon}</span>` : '';
+      wordEl.innerHTML = `${iconBadge}<span>${wordSpans}</span>`;
+
+      const romajiBadge = document.getElementById('example-word-romaji');
+      if (revealRomaji || state.answered) {
+        romajiBadge.textContent = `Lectura: ${ex.romaji}`;
+        romajiBadge.classList.remove('opacity-75');
+      } else {
+        const maskedRomaji = ex.romaji.replace(state.currentItem.romaji, '［ ＿ ］');
+        romajiBadge.textContent = `Sonido: ${maskedRomaji}`;
+        romajiBadge.classList.add('opacity-75');
+      }
+
+      document.getElementById('example-word-meaning').innerHTML =
+        `Significado: <span class="text-amber-800 dark:text-amber-300">${ex.meaning}</span>`;
+
+      document.getElementById('example-counter-hint').textContent =
+        `${state.currentItem.examples.length} palabras ejemplo · Toca "Otra palabra" para variar`;
+    }
+
+    function renderQuestion(totalCandidatesCount) {
+      const item = state.currentItem;
+      const mode = state.currentModeResolved;
+      const isKanaToRomaji = mode === 'kana-to-romaji';
+      const isAudioMode = mode === 'audio-listen';
+
+      // Etiquetas de modalidad y SRS
+      const scriptName = SCRIPT_META[state.scriptType].label;
+      const badgeMap = {
+        'kana-to-romaji': `👁️ ¿Cómo se pronuncia este ${scriptName}?`,
+        'word-fill': `🧩 ¿Qué ${scriptName} completa la palabra?`,
+        'audio-listen': `🎧 Escucha e identifica el ${scriptName}`
+      };
+      document.getElementById('prompt-badge').textContent = badgeMap[mode];
+
+      const srsBadge = document.getElementById('srs-badge');
+      if ((state.weakKanas.get(item.kana) || 0) > 0) {
+        srsBadge.classList.remove('hidden');
+      } else {
+        srsBadge.classList.add('hidden');
+      }
+
+      document.getElementById('pool-info-tag').textContent =
+        `Mostrando ${state.optionLimit} de ${totalCandidatesCount} candidatas barajadas`;
+      document.getElementById('mobile-pool-tag').textContent =
+        `${state.optionLimit} de ${totalCandidatesCount} opc.`;
+      document.getElementById('max-key-hint').textContent = state.optionLimit;
+
+      // Estímulo principal
+      const stimulusEl = document.getElementById('main-stimulus');
+      const subtextEl = document.getElementById('stimulus-subtext');
+      const isKanjiItem = Boolean(item.reading);
+
+      if (isKanaToRomaji) {
+        stimulusEl.innerHTML = item.kana;
+        stimulusEl.className = 'kana-font text-6xl sm:text-8xl font-black text-slate-900 dark:text-white tracking-tight select-none animate-float';
+        subtextEl.textContent = isKanjiItem
+          ? `Identifica su significado · Lecturas: ${item.reading}`
+          : 'Identifica su lectura en romaji';
+      } else if (isAudioMode) {
+        stimulusEl.innerHTML = `<button type="button" onclick="speakJapanese('${item.kana}')" class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-br from-rose-500 to-indigo-600 text-white flex items-center justify-center shadow-lg animate-pulse-glow active:scale-95 transition text-3xl sm:text-4xl">🔊</button>`;
+        stimulusEl.className = 'select-none';
+        subtextEl.textContent = 'Toca el altavoz para repetir el sonido';
+      } else {
+        stimulusEl.innerHTML = item.romaji;
+        stimulusEl.className = isKanjiItem
+          ? 'text-3xl sm:text-5xl font-black text-emerald-600 dark:text-emerald-400 tracking-tight select-none animate-float text-center px-2'
+          : 'text-5xl sm:text-7xl font-black text-indigo-600 dark:text-indigo-400 tracking-tight select-none animate-float';
+        subtextEl.textContent = isKanjiItem
+          ? `Elige el Kanji correcto (${item.reading})`
+          : 'Elige el carácter que completa la palabra';
+      }
+
+      renderExampleCard(false);
+
+      // Cuadrícula adaptable de opciones
+      const grid = document.getElementById('options-grid');
+      grid.className = state.optionLimit === 3
+        ? 'grid grid-cols-3 gap-2.5 sm:gap-3'
+        : state.optionLimit === 6
+          ? 'grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3'
+          : 'grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3';
+
+      grid.innerHTML = '';
+      state.currentOptions.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.index = idx;
+        btn.className = `option-card relative group min-h-[68px] sm:min-h-[84px] p-3.5 sm:p-5 rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-800/60 hover:border-rose-400 dark:hover:border-rose-500 hover:bg-white dark:hover:bg-slate-800 flex flex-col items-center justify-center shadow-sm cursor-pointer`;
+
+        const keyHint = `<span class="hidden sm:inline absolute top-2 left-2.5 text-[10px] font-extrabold text-slate-400 dark:text-slate-500 group-hover:text-rose-500">${idx + 1}</span>`;
+        const isLongMeaning = isKanaToRomaji && opt.label.length > 6;
+        const mainTextClass = isKanaToRomaji
+          ? (isLongMeaning
+              ? 'text-base sm:text-xl font-extrabold text-slate-800 dark:text-slate-100 leading-tight text-center'
+              : 'text-2xl sm:text-3xl font-extrabold text-slate-800 dark:text-slate-100 text-center')
+          : 'kana-font text-3xl sm:text-5xl font-black text-slate-800 dark:text-slate-100';
+
+        btn.innerHTML = `
+          ${keyHint}
+          <span class="${mainTextClass}">${opt.label}</span>
+        `;
+
+        btn.addEventListener('click', () => handleAnswer(idx));
+        grid.appendChild(btn);
+      });
+
+      document.getElementById('post-answer-bar').classList.add('hidden');
+      updateHintButtonState();
+    }
+
+    function use5050Hint() {
+      if (state.answered || state.hintCharges <= 0 || state.optionLimit < 3) return;
+      const buttons = Array.from(document.querySelectorAll('#options-grid button'));
+      const wrongAvailable = buttons.filter((btn, idx) => !state.currentOptions[idx].isCorrect && !btn.disabled);
+      if (wrongAvailable.length === 0) return;
+
+      playFx('hint');
+      state.hintCharges--;
+      updateHintButtonState();
+
+      // Descartar hasta la mitad de las opciones incorrectas visibles
+      const toDisableCount = Math.max(1, Math.floor(wrongAvailable.length / 2));
+      shuffleArray(wrongAvailable).slice(0, toDisableCount).forEach(btn => {
+        btn.disabled = true;
+        btn.classList.add('opacity-20', 'line-through', 'pointer-events-none');
+      });
+    }
+
+    function updateHintButtonState() {
+      const btn = document.getElementById('hint-5050-btn');
+      document.getElementById('hint-charges-badge').textContent = state.hintCharges;
+      btn.disabled = state.answered || state.hintCharges <= 0;
+      btn.classList.toggle('opacity-40', btn.disabled);
+    }
+
+    function handleAnswer(selectedIndex, isTimeout = false) {
+      if (state.answered) return;
+      state.answered = true;
+      stopQuestionTimer();
+      updateHintButtonState();
+      state.totalAnswered++;
+
+      const chosen = state.currentOptions[selectedIndex];
+      const isCorrect = !isTimeout && chosen && chosen.isCorrect;
+      const buttons = document.querySelectorAll('#options-grid button');
+
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        const opt = state.currentOptions[idx];
+
+        if (opt.isCorrect) {
+          btn.classList.remove('border-slate-200', 'dark:border-slate-800', 'bg-slate-50/80', 'dark:bg-slate-800/60', 'opacity-20');
+          btn.classList.add('border-emerald-500', 'bg-emerald-50', 'dark:bg-emerald-950/70', 'text-emerald-800', 'dark:text-emerald-200', 'ring-2', 'ring-emerald-500/30');
+        } else if (!isTimeout && idx === selectedIndex && !isCorrect) {
+          btn.classList.remove('border-slate-200', 'dark:border-slate-800', 'bg-slate-50/80', 'dark:bg-slate-800/60');
+          btn.classList.add('border-rose-500', 'bg-rose-50', 'dark:bg-rose-950/70', 'text-rose-800', 'dark:text-rose-200', 'animate-shake');
+        } else {
+          btn.classList.add('opacity-40');
+        }
+
+        if (opt.sublabel) {
+          const sub = document.createElement('span');
+          sub.className = 'text-[11px] font-bold mt-1 opacity-80';
+          sub.textContent = opt.sublabel;
+          btn.appendChild(sub);
+        }
+      });
+
+      // Si era modo audio, revelar el carácter en el estímulo central
+      if (state.currentModeResolved === 'audio-listen') {
+        const stimulusEl = document.getElementById('main-stimulus');
+        stimulusEl.innerHTML = state.currentItem.kana;
+        stimulusEl.className = 'kana-font text-6xl sm:text-8xl font-black text-emerald-400 tracking-tight select-none animate-pop';
+      }
+
+      if (isCorrect) {
+        playFx('correct');
+        state.correctAnswered++;
+        state.streak++;
+        if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+
+        // Reducir peso de fallo en SRS si acierta
+        const prevWeak = state.weakKanas.get(state.currentItem.kana) || 0;
+        if (prevWeak > 1) {
+          state.weakKanas.set(state.currentItem.kana, prevWeak - 1);
+        } else {
+          state.weakKanas.delete(state.currentItem.kana);
+        }
+
+        const speedBonus = state.blitzTimer ? Math.round((state.timeLeftMs / 10000) * 50) : 0;
+        const streakBonus = Math.min(state.streak * 10, 100);
+        const totalEarned = 100 + streakBonus + speedBonus;
+
+        state.score += totalEarned;
+        state.xp += 25;
+        if (state.xp >= 100) {
+          state.level++;
+          state.xp -= 100;
+          state.hintCharges = Math.min(3, state.hintCharges + 1); // Recargar comodín al subir nivel
+        }
+        state.masteredKanas.add(state.currentItem.kana);
+
+        const streakBadge = document.getElementById('streak-badge');
+        streakBadge.classList.add('scale-110');
+        setTimeout(() => streakBadge.classList.remove('scale-110'), 250);
+
+        document.getElementById('result-emoji').textContent = state.streak >= 3 ? '🔥' : '🎉';
+        document.getElementById('result-title').textContent =
+          state.streak >= 3 ? `¡Racha x${state.streak}! (+${totalEarned} pts)` : `¡Correcto! (+${totalEarned} pts)`;
+      } else {
+        playFx('wrong');
+        state.streak = 0;
+        state.lives = Math.max(0, state.lives - 1);
+
+        // Registrar fallo en SRS para que vuelva a aparecer pronto
+        const currentWeak = state.weakKanas.get(state.currentItem.kana) || 0;
+        state.weakKanas.set(state.currentItem.kana, Math.min(4, currentWeak + 2));
+
+        document.getElementById('result-emoji').textContent = isTimeout ? '⏱️' : '💡';
+        document.getElementById('result-title').textContent = isTimeout
+          ? `¡Tiempo agotado! Era "${state.currentItem.kana}" (${state.currentItem.romaji})`
+          : `Era "${state.currentItem.kana}" (${state.currentItem.romaji})`;
+      }
+
+      renderExampleCard(true);
+      speakJapanese(state.currentExample.word);
+
+      document.getElementById('post-answer-bar').classList.remove('hidden');
+      document.getElementById('result-detail').textContent = `Pista visual: ${state.currentItem.mnemonic}`;
+
+      updateHud();
+
+      const nextBtn = document.getElementById('next-question-btn');
+      nextBtn.innerHTML = state.lives === 0
+        ? `<span>Ver resumen de ronda</span><span>🏁</span>`
+        : `<span>Siguiente pregunta</span><span>→</span>`;
+    }
+
+    function updateHud() {
+      const activeBank = getActiveBank();
+      const masteredInActive = activeBank.filter(item => state.masteredKanas.has(item.kana)).length;
+      document.getElementById('streak-count').textContent = state.streak;
+      document.getElementById('score-count').textContent = state.score;
+      document.getElementById('mastered-badge').textContent = `${masteredInActive}/${activeBank.length}`;
+
+      const titles = ['Aprendiz', 'Viajero', 'Escriba', 'Samurái', 'Maestro Kana'];
+      const rankName = titles[Math.min(state.level - 1, titles.length - 1)];
+      document.getElementById('level-label').textContent = `Nivel ${state.level} · ${rankName}`;
+      document.getElementById('xp-label').textContent = `${state.xp} / 100 XP`;
+      document.getElementById('xp-bar').style.width = `${state.xp}%`;
+
+      const heartsEl = document.getElementById('hearts-container');
+      heartsEl.innerHTML = '';
+      for (let i = 0; i < state.maxLives; i++) {
+        const span = document.createElement('span');
+        span.className = `text-sm sm:text-lg transition-transform ${i < state.lives ? 'scale-100' : 'opacity-25 grayscale scale-90'}`;
+        span.textContent = '❤️';
+        heartsEl.appendChild(span);
+      }
+    }
+
+    function showGameOver() {
+      stopQuestionTimer();
+      document.getElementById('question-card').classList.add('hidden');
+      const overCard = document.getElementById('gameover-card');
+      overCard.classList.remove('hidden');
+
+      document.getElementById('final-score').textContent = state.score;
+      document.getElementById('final-streak').textContent = state.bestStreak;
+      const acc = state.totalAnswered > 0
+        ? Math.round((state.correctAnswered / state.totalAnswered) * 100)
+        : 0;
+      document.getElementById('final-accuracy').textContent = `${acc}%`;
+
+      const weakBtn = document.getElementById('practice-weak-btn');
+      if (state.weakKanas.size > 0) {
+        weakBtn.classList.remove('hidden');
+        weakBtn.textContent = `🎯 Repasar ${state.weakKanas.size} fallos`;
+      } else {
+        weakBtn.classList.add('hidden');
+      }
+    }
+
+    function restartGame(focusWeak = false) {
+      state.score = 0;
+      state.streak = 0;
+      state.lives = state.maxLives;
+      state.totalAnswered = 0;
+      state.correctAnswered = 0;
+      state.hintCharges = 2;
+
+      if (focusWeak && state.weakKanas.size > 0) {
+        state.groupFilter = 'weak';
+        document.getElementById('group-filter').value = 'weak';
+      }
+
+      document.getElementById('gameover-card').classList.add('hidden');
+      document.getElementById('question-card').classList.remove('hidden');
+      updateHud();
+      buildQuestion();
+    }
+
+    /**
+     * RENDERIZADO DE KANA-DEX (ENCICLOPEDIA INTERACTIVA)
+     */
+    function renderKanaDex() {
+      const grid = document.getElementById('dex-grid');
+      grid.innerHTML = '';
+      const activeBank = getActiveBank();
+      document.getElementById('dex-modal-title').textContent = `📖 Kana-Dex (${SCRIPT_META[state.scriptType].label})`;
+
+      activeBank.forEach(item => {
+        const mastered = state.masteredKanas.has(item.kana);
+        const isWeak = (state.weakKanas.get(item.kana) || 0) > 0;
+        const cell = document.createElement('button');
+
+        let styleClasses = 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 hover:border-rose-400';
+        if (isWeak) {
+          styleClasses = 'bg-amber-50 dark:bg-amber-950/50 border-amber-400/70 text-amber-900 dark:text-amber-200';
+        } else if (mastered) {
+          styleClasses = 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-400/60 text-emerald-900 dark:text-emerald-200';
+        }
+
+        cell.className = `p-2 rounded-2xl border text-center transition flex flex-col items-center justify-center relative ${styleClasses}`;
+        cell.innerHTML = `
+          ${isWeak ? '<span class="absolute top-1 right-1.5 text-[9px]">🎯</span>' : ''}
+          <span class="kana-font text-lg sm:text-xl font-black">${item.kana}</span>
+          <span class="text-[10px] font-bold opacity-75">${item.romaji}</span>
+        `;
+
+        cell.addEventListener('click', () => {
+          playFx('click');
+          speakJapanese(item.kana);
+          const inspector = document.getElementById('dex-inspector');
+          const exHtml = item.examples
+            .map(e => `<button type="button" onclick="speakJapanese('${e.word}')" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-rose-400 text-xs font-bold flex items-center gap-1.5 transition"><span class="kana-font text-rose-500 text-sm">${e.word}</span><span>(${e.romaji}) — ${e.meaning}</span><span>🔈</span></button>`)
+            .join('');
+
+          inspector.innerHTML = `
+            <div class="w-full">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <span class="font-extrabold text-xs sm:text-sm"><span class="kana-font text-xl text-rose-500 mr-1">${item.kana}</span> (${item.romaji}) · ${item.mnemonic}</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5">${exHtml}</div>
+            </div>
+          `;
+        });
+
+        grid.appendChild(cell);
+      });
+    }
+
+    /**
+     * SELECCIÓN DE SILABARIO INICIAL O CAMBIO EN CALIENTE
+     */
+    function selectScriptAndStart(scriptKey) {
+      playFx('click');
+      state.scriptType = scriptKey;
+      const meta = SCRIPT_META[scriptKey];
+      document.getElementById('header-script-icon').textContent = meta.icon;
+      document.getElementById('header-script-pill').textContent = `${meta.label} ▾`;
+
+      document.getElementById('script-selection-screen').classList.add('hidden');
+      document.getElementById('gameover-card').classList.add('hidden');
+      document.getElementById('game-main-container').classList.remove('hidden');
+
+      state.lives = state.maxLives;
+      state.streak = 0;
+      state.hintCharges = 2;
+      updateHud();
+      buildQuestion();
+    }
+
+    function openScriptSelectionScreen() {
+      playFx('click');
+      stopQuestionTimer();
+      document.getElementById('settings-panel').classList.add('hidden');
+      document.getElementById('game-main-container').classList.add('hidden');
+      document.getElementById('script-selection-screen').classList.remove('hidden');
+    }
+
+    /**
+     * INICIALIZACIÓN DE EVENTOS Y SOPORTE TÁCTIL
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      // Asegurar tema oscuro activo al inicio
+      document.documentElement.classList.toggle('dark', state.darkMode);
+      document.getElementById('theme-icon').textContent = state.darkMode ? '☀️' : '🌙';
+
+      // Botones de selección de silabario (Pantalla inicial y barra superior)
+      document.querySelectorAll('[data-select-script]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectScriptAndStart(btn.dataset.selectScript);
+        });
+      });
+      document.getElementById('open-script-picker-btn').addEventListener('click', openScriptSelectionScreen);
+      document.getElementById('header-script-pill').addEventListener('click', openScriptSelectionScreen);
+
+      // Alternar panel de ajustes
+      document.getElementById('toggle-settings-btn').addEventListener('click', () => {
+        playFx('click');
+        document.getElementById('settings-panel').classList.toggle('hidden');
+      });
+
+      // Cambiar límite de opciones visibles
+      document.querySelectorAll('.limit-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          playFx('click');
+          state.optionLimit = Number(btn.dataset.limit);
+          syncSettingsUI();
+          buildQuestion();
+        });
+      });
+
+      // Cambiar modo de juego
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          playFx('click');
+          state.gameMode = btn.dataset.mode;
+          syncSettingsUI();
+          buildQuestion();
+        });
+      });
+
+      // Cambiar filtro de grupo
+      document.getElementById('group-filter').addEventListener('change', (e) => {
+        state.groupFilter = e.target.value;
+        buildQuestion();
+      });
+
+      // Toggle distractoras inteligentes
+      document.getElementById('smart-distractors-toggle').addEventListener('change', (e) => {
+        state.smartDistractors = e.target.checked;
+        buildQuestion();
+      });
+
+      // Toggle Modo Relámpago
+      document.getElementById('blitz-timer-toggle').addEventListener('change', (e) => {
+        state.blitzTimer = e.target.checked;
+        buildQuestion();
+      });
+
+      // Rotar palabra ejemplo
+      const rerollExample = () => {
+        playFx('click');
+        state.currentExample = selectRandomExample(state.currentItem, state.currentExample.word);
+        renderExampleCard(state.answered);
+      };
+      document.getElementById('reroll-example-btn').addEventListener('click', rerollExample);
+
+      // Gesto táctil swipe horizontal sobre la tarjeta de ejemplo para cambiar palabra en móviles
+      let touchStartX = 0;
+      const exampleCard = document.getElementById('example-card');
+      exampleCard.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+      }, { passive: true });
+      exampleCard.addEventListener('touchend', (e) => {
+        const diffX = e.changedTouches[0].screenX - touchStartX;
+        if (Math.abs(diffX) > 45) {
+          rerollExample();
+        }
+      }, { passive: true });
+
+      // Pronunciar kana y palabra
+      document.getElementById('speak-btn').addEventListener('click', () => {
+        const textToSpeak = state.answered ? state.currentExample.word : state.currentItem.kana;
+        speakJapanese(textToSpeak);
+      });
+      document.getElementById('speak-word-btn').addEventListener('click', () => {
+        speakJapanese(state.currentExample.word);
+      });
+
+      // Comodín 50/50
+      document.getElementById('hint-5050-btn').addEventListener('click', use5050Hint);
+
+      // Siguiente pregunta o fin de ronda
+      document.getElementById('next-question-btn').addEventListener('click', () => {
+        playFx('click');
+        if (state.lives === 0) {
+          showGameOver();
+        } else {
+          buildQuestion();
+        }
+      });
+
+      // Reiniciar partida o repasar fallos
+      document.getElementById('restart-btn').addEventListener('click', () => {
+        playFx('click');
+        restartGame(false);
+      });
+      document.getElementById('practice-weak-btn').addEventListener('click', () => {
+        playFx('click');
+        restartGame(true);
+      });
+
+      // Sonido on/off
+      document.getElementById('toggle-sound-btn').addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        document.getElementById('sound-icon').textContent = state.soundEnabled ? '🔊' : '🔇';
+      });
+
+      // Descargar archivo HTML autónomo
+      document.getElementById('download-app-btn').addEventListener('click', () => {
+        playFx('click');
+        const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = SCRIPT_META[state.scriptType].filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+      });
+
+      // Tema oscuro / claro
+      document.getElementById('toggle-theme-btn').addEventListener('click', () => {
+        state.darkMode = !state.darkMode;
+        document.documentElement.classList.toggle('dark', state.darkMode);
+        document.getElementById('theme-icon').textContent = state.darkMode ? '☀️' : '🌙';
+      });
+
+      // Modal Kana-Dex
+      document.getElementById('open-dex-btn').addEventListener('click', () => {
+        playFx('click');
+        renderKanaDex();
+        document.getElementById('dex-modal').classList.remove('hidden');
+      });
+      document.getElementById('close-dex-btn').addEventListener('click', () => {
+        document.getElementById('dex-modal').classList.add('hidden');
+      });
+
+      // Atajos de teclado (1-6 para opciones, Enter/Espacio para siguiente)
+      window.addEventListener('keydown', (e) => {
+        if (!document.getElementById('dex-modal').classList.contains('hidden')) return;
+        const num = parseInt(e.key, 10);
+        if (num >= 1 && num <= state.optionLimit && !state.answered) {
+          handleAnswer(num - 1);
+        } else if ((e.key === 'Enter' || e.key === ' ') && state.answered) {
+          e.preventDefault();
+          document.getElementById('next-question-btn').click();
+        }
+      });
+
+      syncSettingsUI();
+      updateHud();
+    });
+  </script>
+</body>
+</html>
