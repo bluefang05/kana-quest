@@ -2,13 +2,15 @@
 <html lang="es" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Kana Quest — Dojo de Hiragana, Katakana y Kanji</title>
   <meta name="description" content="Kana Quest: aprende hiragana, katakana y kanji jugando · Learn hiragana, katakana and kanji by playing (ES/EN)." />
+  <meta name="theme-color" content="#070b14" />
+  <meta property="og:title" content="Kana Quest — Hiragana, Katakana & Kanji Dojo" />
+  <meta property="og:description" content="Aprende japonés jugando · Learn Japanese by playing (ES/EN)." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛩️</text></svg>" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Tone.js para efectos de sonido procedimentales sin archivos externos -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
   <!-- Google Fonts: Noto Sans JP para tipografía japonesa nítida y Plus Jakarta Sans para UI -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -87,6 +89,32 @@
     .option-card:not(:disabled):active {
       transform: scale(0.96);
     }
+    /* Confeti, toast, voz activa y entrada de pregunta */
+    .confetti {
+      position: absolute; top: -14px; width: 8px; height: 12px; border-radius: 2px;
+      animation: confettiFall 1.7s cubic-bezier(.2,.6,.4,1) forwards;
+    }
+    @keyframes confettiFall { to { transform: translate(var(--dx), 105vh) rotate(var(--rot)); opacity: .85; } }
+    #toast.toast-in { animation: toastIn .35s cubic-bezier(.175,.885,.32,1.275); }
+    @keyframes toastIn {
+      from { transform: translate(-50%, -12px) scale(.9); opacity: 0; }
+      to { transform: translate(-50%, 0) scale(1); opacity: 1; }
+    }
+    .is-speaking { animation: speakPulse .9s ease-in-out infinite; color: #f43f5e !important; }
+    @keyframes speakPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, .45); }
+      50% { box-shadow: 0 0 0 8px rgba(244, 63, 94, 0); }
+    }
+    .q-enter { animation: qEnter .32s ease-out; }
+    @keyframes qEnter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    button:focus-visible, select:focus-visible, input:focus-visible {
+      outline: 2px solid #f43f5e; outline-offset: 2px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important;
+      }
+    }
     ::-webkit-scrollbar {
       width: 5px;
       height: 5px;
@@ -114,7 +142,7 @@
               Hiragana ▾
             </button>
           </h1>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate hidden xs:block">Repaso inteligente &amp; palabras vivas</p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 truncate hidden sm:block">Repaso inteligente &amp; palabras vivas</p>
         </div>
       </div>
 
@@ -145,29 +173,31 @@
           <span id="sound-icon" class="text-sm sm:text-base leading-none block">🔊</span>
         </button>
 
-        <!-- Botón Descargar versión offline -->
-        <button id="download-app-btn" aria-label="Descargar juego HTML" title="Descargar juego completo en HTML" class="p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/70 dark:hover:bg-emerald-900/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60 transition hidden sm:flex items-center gap-1.5 text-xs font-bold">
-          <span class="text-sm sm:text-base leading-none">📥</span>
-          <span class="hidden md:inline">Descargar</span>
-        </button>
-
         <!-- Selector de idioma ES / EN -->
         <div id="lang-switch" role="group" aria-label="Idioma / Language" class="flex items-center rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800/90 border border-transparent dark:border-slate-700/70 text-[11px] font-extrabold">
           <button type="button" data-lang="es" lang="es" title="Español" aria-label="Español" class="lang-btn px-2 py-2.5 sm:px-2.5 transition">ES</button>
           <button type="button" data-lang="en" lang="en" title="English" aria-label="English" class="lang-btn px-2 py-2.5 sm:px-2.5 transition">EN</button>
         </div>
 
-        <!-- Botón Tema Oscuro / Claro -->
-        <button id="toggle-theme-btn" aria-label="Alternar tema oscuro y claro" title="Alternar tema oscuro/claro" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/90 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-transparent dark:border-slate-700/70 transition">
-          <span id="theme-icon" class="text-sm sm:text-base leading-none block">☀️</span>
-        </button>
       </div>
     </div>
   </header>
 
+  <!-- Aviso cuando el navegador no tiene voz japonesa -->
+  <div id="voice-banner" class="hidden max-w-5xl mx-auto w-full px-3 sm:px-5 mt-3" role="status">
+    <div class="flex items-start gap-3 p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300/60 dark:border-amber-700/50 text-amber-900 dark:text-amber-200 text-xs">
+      <span class="text-lg leading-none" aria-hidden="true">🔇</span>
+      <div class="flex-1">
+        <p id="voice-banner-title" class="font-extrabold"></p>
+        <p id="voice-banner-text" class="mt-0.5 opacity-90 leading-relaxed"></p>
+      </div>
+      <button id="voice-banner-close" type="button" aria-label="Cerrar" class="px-2 py-1 rounded-lg hover:bg-amber-200/60 dark:hover:bg-amber-900/60 font-bold">✕</button>
+    </div>
+  </div>
+
   <!-- Panel desplegable de Configuración del Motor de Preguntas -->
   <section id="settings-panel" class="hidden border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/95 backdrop-blur-md shadow-xl">
-    <div class="max-w-5xl mx-auto px-4 py-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    <div class="max-w-5xl mx-auto px-4 py-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
       <!-- 1. Límite de opciones visibles por pregunta -->
       <div class="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200/70 dark:border-slate-700/70">
         <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
@@ -205,7 +235,7 @@
       </div>
 
       <!-- 3. Grupo de Hiragana, Distractoras y Contrarreloj -->
-      <div class="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200/70 dark:border-slate-700/70 flex flex-col justify-between sm:col-span-2 lg:col-span-1">
+      <div class="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200/70 dark:border-slate-700/70 flex flex-col justify-between">
         <div>
           <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
             3. Grupo &amp; Reglas Extra
@@ -230,6 +260,37 @@
             <span>⚡ Modo Relámpago (10s por pregunta)</span>
           </label>
         </div>
+      </div>
+
+      <!-- 4. Voz japonesa -->
+      <div class="bg-slate-50 dark:bg-slate-800/60 p-4 rounded-2xl border border-slate-200/70 dark:border-slate-700/70">
+        <label for="voice-select" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">
+          4. Voz japonesa
+        </label>
+        <p id="voice-status" class="text-xs font-semibold mb-2"></p>
+        <select id="voice-select" class="w-full px-3 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-rose-500 mb-2.5"></select>
+        <div class="grid grid-cols-3 gap-1.5 mb-2.5" id="rate-selector">
+          <button type="button" data-rate="0.7" class="rate-btn py-2 rounded-xl text-[11px] font-bold border transition">🐢 Lenta</button>
+          <button type="button" data-rate="0.85" class="rate-btn py-2 rounded-xl text-[11px] font-bold border transition">Normal</button>
+          <button type="button" data-rate="1" class="rate-btn py-2 rounded-xl text-[11px] font-bold border transition">🐇 Rápida</button>
+        </div>
+        <label class="flex items-center gap-2.5 cursor-pointer select-none text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2.5">
+          <input type="checkbox" id="auto-speak-toggle" class="w-4 h-4 accent-rose-500 rounded" />
+          <span>Pronunciar la palabra al responder</span>
+        </label>
+        <button type="button" id="test-voice-btn" class="w-full py-2 rounded-xl text-xs font-extrabold bg-rose-500 hover:bg-rose-600 text-white transition">▶ Probar voz</button>
+      </div>
+
+      <!-- Preferencias generales -->
+      <div class="sm:col-span-2 lg:col-span-4 flex flex-wrap items-center gap-2">
+        <button id="toggle-theme-btn" type="button" aria-label="Alternar tema oscuro y claro" title="Alternar tema oscuro/claro" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold border border-slate-200 dark:border-slate-700 transition flex items-center gap-1.5">
+          <span id="theme-icon" aria-hidden="true">☀️</span><span id="theme-label"></span>
+        </button>
+        <button id="download-app-btn" type="button" aria-label="Descargar juego HTML" title="Descargar juego completo en HTML" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/70 dark:hover:bg-emerald-900/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/60 text-xs font-bold transition flex items-center gap-1.5">
+          <span aria-hidden="true">📥</span><span>Descargar HTML</span>
+        </button>
+        <button id="reset-progress-btn" type="button" class="px-3 py-2 rounded-xl bg-white hover:bg-rose-50 dark:bg-slate-900 dark:hover:bg-rose-950/60 text-rose-600 dark:text-rose-300 border border-rose-200 dark:border-rose-900/70 text-xs font-bold transition">🗑️ Borrar progreso</button>
+        <button id="close-settings-btn" type="button" class="ml-auto px-4 py-2 rounded-xl bg-gradient-to-r from-rose-500 to-amber-500 text-white text-xs font-extrabold shadow-md shadow-rose-500/20 transition active:scale-95">Listo ✓</button>
       </div>
     </div>
   </section>
@@ -519,6 +580,10 @@
     </div>
 
   </main>
+
+  <!-- Notificaciones y capa de confeti -->
+  <div id="toast" role="status" aria-live="polite" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[70] px-5 py-3 rounded-2xl bg-slate-900/95 dark:bg-white/95 text-white dark:text-slate-900 font-extrabold text-sm shadow-2xl text-center max-w-[90vw]"></div>
+  <div id="fx-layer" class="pointer-events-none fixed inset-0 z-[60] overflow-hidden" aria-hidden="true"></div>
 
   <!-- Modal Kana-Dex (Progreso por carácter, puntos débiles y banco de ejemplos) -->
   <div id="dex-modal" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
@@ -4443,6 +4508,29 @@
         level: (l, r) => `Nivel ${l} · ${r}`,
         reviewMisses: (n) => `🎯 Repasar ${n} fallos`,
         dexTitle: (s) => `📖 Kana-Dex (${s})`,
+        tapToHear: 'Toca para oír su pronunciación',
+        toastLevel: (l) => `🎉 ¡Subiste a nivel ${l}!`,
+        toastStreak: (s) => `🔥 ¡Racha de ${s}!`,
+        toastNoVoice: '🔇 No hay voz japonesa disponible en este navegador',
+        voiceLoading: 'Buscando voces…',
+        voiceNone: '⚠️ Sin voz japonesa en este navegador',
+        voiceNoneOpt: 'No hay voces japonesas',
+        voiceOk: (n) => `✅ ${n}`,
+        voiceTest: 'こんにちは。かなクエストへ ようこそ！',
+        audioDisabled: 'Necesita una voz japonesa instalada',
+        bannerTitle: 'Tu navegador no tiene voz japonesa',
+        bannerText: (p) => ({
+          windows: 'Windows: Configuración → Hora e idioma → Voz → Agregar voces → Japonés. O abre esta página en Microsoft Edge o Google Chrome, que ya incluyen voz japonesa.',
+          android: 'Android: Ajustes → Sistema → Idiomas → Salida de texto a voz → Servicios de voz de Google → instala Japonés. O abre la página en Chrome.',
+          ios: 'iPhone/iPad: Ajustes → Accesibilidad → Contenido leído → Voces → Japonés (Kyoko u O-ren).',
+          mac: 'Mac: Ajustes del Sistema → Accesibilidad → Contenido leído → Voz del sistema → Gestionar voces → Japonés. O usa Chrome.',
+          other: 'Abre la página en Chrome, Edge o Safari, o instala una voz japonesa en tu sistema.'
+        }[p]) + ' Mientras tanto, el modo Solo Audio queda en pausa.',
+        mastered: 'Dominados',
+        themeLight: 'Tema claro',
+        themeDark: 'Tema oscuro',
+        resetConfirm: '¿Borrar todo tu progreso (nivel, dominados y fallos)?',
+        resetDone: '🗑️ Progreso borrado',
         dexHint: 'Selecciona un kana arriba para inspeccionar su truco visual y su banco de palabras.'
       },
       en: {
@@ -4474,6 +4562,29 @@
         level: (l, r) => `Level ${l} · ${r}`,
         reviewMisses: (n) => `🎯 Review ${n} misses`,
         dexTitle: (s) => `📖 Kana-Dex (${s})`,
+        tapToHear: 'Tap to hear its pronunciation',
+        toastLevel: (l) => `🎉 You reached level ${l}!`,
+        toastStreak: (s) => `🔥 ${s} in a row!`,
+        toastNoVoice: '🔇 No Japanese voice available in this browser',
+        voiceLoading: 'Looking for voices…',
+        voiceNone: '⚠️ No Japanese voice in this browser',
+        voiceNoneOpt: 'No Japanese voices',
+        voiceOk: (n) => `✅ ${n}`,
+        voiceTest: 'こんにちは。かなクエストへ ようこそ！',
+        audioDisabled: 'Requires an installed Japanese voice',
+        bannerTitle: 'Your browser has no Japanese voice',
+        bannerText: (p) => ({
+          windows: 'Windows: Settings → Time & language → Speech → Add voices → Japanese. Or open this page in Microsoft Edge or Google Chrome, which already include a Japanese voice.',
+          android: 'Android: Settings → System → Languages → Text-to-speech output → Speech Services by Google → install Japanese. Or open the page in Chrome.',
+          ios: 'iPhone/iPad: Settings → Accessibility → Spoken Content → Voices → Japanese (Kyoko or O-ren).',
+          mac: 'Mac: System Settings → Accessibility → Spoken Content → System voice → Manage voices → Japanese. Or use Chrome.',
+          other: 'Open the page in Chrome, Edge or Safari, or install a Japanese voice on your system.'
+        }[p]) + ' Meanwhile, Audio-only mode is paused.',
+        mastered: 'Mastered',
+        themeLight: 'Light theme',
+        themeDark: 'Dark theme',
+        resetConfirm: 'Erase all your progress (level, mastered and misses)?',
+        resetDone: '🗑️ Progress erased',
         dexHint: 'Select a kana above to inspect its visual trick and its word bank.'
       }
     };
@@ -4551,7 +4662,16 @@
       '🔄 Nueva ronda completa': '🔄 New full round',
       '🎯 Repasar mis fallos': '🎯 Review my misses',
       'Verde = Dominado': 'Green = Mastered',
-      'Toca cualquier carácter para oírlo y ver todas sus palabras ejemplo.': 'Tap any character to hear it and see all its example words.'
+      'Toca cualquier carácter para oírlo y ver todas sus palabras ejemplo.': 'Tap any character to hear it and see all its example words.',
+      '4. Voz japonesa': '4. Japanese voice',
+      '🐢 Lenta': '🐢 Slow',
+      '🐇 Rápida': '🐇 Fast',
+      'Pronunciar la palabra al responder': 'Speak the word after answering',
+      '▶ Probar voz': '▶ Test voice',
+      'Descargar HTML': 'Download HTML',
+      '🗑️ Borrar progreso': '🗑️ Reset progress',
+      'Listo ✓': 'Done ✓',
+      'Cerrar': 'Close'
     };
 
     const _staticOrig = new WeakMap();
@@ -4627,6 +4747,9 @@
       smartDistractors: true,     // Usar banco de similares antes de aleatorios
       blitzTimer: false,          // Temporizador relámpago de 10s por pregunta
       soundEnabled: true,
+      autoSpeak: true,            // Pronunciar la palabra ejemplo al responder
+      ttsRate: 0.85,              // Velocidad de la voz
+      voiceURI: '',               // Voz japonesa elegida
       darkMode: true,             // Tema oscuro activado por defecto
 
       // Estado de sesión
@@ -4674,52 +4797,334 @@
     }
 
     /**
-     * SÍNTESIS DE AUDIO CON TONE.JS + VOZ JAPONESA NATIVA
+     * AUDIO: EFECTOS WEB AUDIO + VOZ JAPONESA (Web Speech API)
      */
-    let synth = null;
-    async function playFx(type) {
+    /**
+     * EFECTOS DE SONIDO (Web Audio nativo, sin librerías externas)
+     */
+    let audioCtx = null;
+    function getCtx() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+    const NOTE = (n) => 440 * Math.pow(2, (n - 69) / 12);
+    function tone(ctx, freq, start, dur, type = 'triangle', vol = 0.18) {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, start);
+      g.gain.setValueAtTime(0.0001, start);
+      g.gain.exponentialRampToValueAtTime(vol, start + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+      o.connect(g).connect(ctx.destination);
+      o.start(start);
+      o.stop(start + dur + 0.05);
+    }
+    function playFx(type) {
       if (!state.soundEnabled) return;
+      const ctx = getCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime + 0.01;
       try {
-        if (Tone.context.state !== 'running') {
-          await Tone.start();
-        }
-        if (!synth) {
-          synth = new Tone.PolySynth(Tone.Synth, {
-            oscillator: { type: 'triangle' },
-            envelope: { attack: 0.01, decay: 0.14, sustain: 0.04, release: 0.25 }
-          }).toDestination();
-          synth.volume.value = -10;
-        }
-        const now = Tone.now();
         if (type === 'correct') {
-          synth.triggerAttackRelease('C5', '16n', now);
-          synth.triggerAttackRelease('E5', '16n', now + 0.06);
-          synth.triggerAttackRelease('G5', '8n', now + 0.12);
+          const base = 72 + Math.min(state.streak, 8); // el acorde sube con la racha
+          [0, 4, 7].forEach((s, i) => tone(ctx, NOTE(base + s), now + i * 0.06, 0.22));
         } else if (type === 'wrong') {
-          synth.triggerAttackRelease('E3', '8n', now);
-          synth.triggerAttackRelease('Eb3', '4n', now + 0.11);
+          tone(ctx, NOTE(52), now, 0.18, 'sawtooth', 0.06);
+          tone(ctx, NOTE(51), now + 0.11, 0.3, 'sawtooth', 0.06);
         } else if (type === 'click') {
-          synth.triggerAttackRelease('A5', '32n', now);
+          tone(ctx, NOTE(93), now, 0.05, 'sine', 0.07);
         } else if (type === 'hint') {
-          synth.triggerAttackRelease('D5', '32n', now);
-          synth.triggerAttackRelease('A5', '16n', now + 0.06);
+          tone(ctx, NOTE(74), now, 0.08, 'sine', 0.12);
+          tone(ctx, NOTE(81), now + 0.06, 0.14, 'sine', 0.12);
+        } else if (type === 'levelup') {
+          [0, 4, 7, 12, 16].forEach((s, i) => tone(ctx, NOTE(72 + s), now + i * 0.08, 0.35, 'triangle', 0.15));
+        } else if (type === 'gong') {
+          tone(ctx, NOTE(45), now, 1.6, 'sine', 0.25);
+          tone(ctx, NOTE(57), now, 1.2, 'sine', 0.08);
+          tone(ctx, NOTE(64), now + 0.02, 0.9, 'sine', 0.04);
         }
-      } catch (e) {
-        // Ignorar si el navegador requiere gesto previo
+      } catch (e) { /* ignorar */ }
+    }
+
+    /**
+     * VOZ JAPONESA (Web Speech API) — selección robusta de voz y arreglos de navegador
+     */
+    const TTS = {
+      supported: typeof window !== 'undefined' && 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window,
+      voices: [],
+      voice: null,
+      ready: false,
+      current: null
+    };
+    const VOICE_PRIORITY = [/nanami/i, /keita/i, /google.*(日本語|japan)/i, /kyoko/i, /o-?ren/i, /haruka/i, /ayumi/i, /sayaka/i, /ichiro/i, /日本|japan/i];
+    function jaVoices() {
+      return TTS.voices.filter(v => /^ja([-_]|$)/i.test(v.lang || ''));
+    }
+    function pickVoice() {
+      const list = jaVoices();
+      let v = list.find(x => x.voiceURI === state.voiceURI);
+      if (!v) {
+        for (const re of VOICE_PRIORITY) {
+          v = list.find(x => re.test(x.name));
+          if (v) break;
+        }
+      }
+      TTS.voice = v || list[0] || null;
+    }
+    function loadVoices() {
+      if (!TTS.supported) {
+        TTS.ready = true;
+        renderTtsUI();
+        return;
+      }
+      const update = () => {
+        TTS.voices = window.speechSynthesis.getVoices() || [];
+        pickVoice();
+        if (TTS.voices.length) TTS.ready = true;
+        renderTtsUI();
+      };
+      update();
+      if (window.speechSynthesis.addEventListener) {
+        window.speechSynthesis.addEventListener('voiceschanged', update);
+      } else {
+        window.speechSynthesis.onvoiceschanged = update;
+      }
+      // Algunos navegadores tardan en exponer las voces: reintentar ~5 s
+      let tries = 0;
+      const iv = setInterval(() => {
+        update();
+        if (TTS.voices.length || ++tries > 20) {
+          clearInterval(iv);
+          TTS.ready = true;
+          renderTtsUI();
+        }
+      }, 250);
+    }
+    function ttsAvailable() {
+      return TTS.supported && !!TTS.voice;
+    }
+    function setSpeaking(on) {
+      ['speak-btn', 'speak-word-btn'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('is-speaking', on);
+      });
+    }
+    function speakJapanese(text) {
+      if (!text) return;
+      if (!ttsAvailable()) {
+        if (TTS.ready) flashVoiceBanner();
+        return;
+      }
+      const synth = window.speechSynthesis;
+      const go = () => {
+        const u = new SpeechSynthesisUtterance(text);
+        u.voice = TTS.voice;
+        u.lang = TTS.voice.lang || 'ja-JP';
+        u.rate = state.ttsRate;
+        u.pitch = 1;
+        u.volume = 1;
+        u.onstart = () => setSpeaking(true);
+        u.onend = u.onerror = () => setSpeaking(false);
+        TTS.current = u; // mantener referencia: Chrome corta la voz si el objeto se recolecta
+        synth.resume();
+        synth.speak(u);
+      };
+      try {
+        if (synth.speaking || synth.pending) {
+          synth.cancel();
+          setTimeout(go, 60); // Chrome pierde el speak() inmediato tras cancel()
+        } else {
+          go();
+        }
+      } catch (e) { /* ignorar */ }
+    }
+    // Texto que se pronuncia para un elemento: en Kanji, su primera lectura en kana
+    function speechText(item) {
+      if (!item.reading) return item.kana;
+      const first = item.reading.split('/')[0].split('・')[0].replace(/[()（）]/g, '').trim();
+      return first || item.kana;
+    }
+    function toHira(s) {
+      return s.replace(/[\u30A1-\u30F6]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
+    }
+    function soundKey(item) {
+      const k = toHira(speechText(item));
+      return k === 'を' ? 'お' : k;
+    }
+    function speakItem(item) {
+      if (item) speakJapanese(speechText(item));
+    }
+    function speakCurrent() {
+      speakItem(state.currentItem);
+    }
+
+    /**
+     * INTERFAZ DE VOZ: estado, selector, aviso cuando falta voz japonesa
+     */
+    const BANNER_KEY = 'kanaQuestVoiceBannerOff';
+    function platformHint() {
+      const ua = navigator.userAgent || '';
+      if (/android/i.test(ua)) return 'android';
+      if (/iphone|ipad|ipod/i.test(ua)) return 'ios';
+      if (/macintosh|mac os/i.test(ua)) return 'mac';
+      if (/windows/i.test(ua)) return 'windows';
+      return 'other';
+    }
+    function renderTtsUI() {
+      const status = document.getElementById('voice-status');
+      if (!status) return;
+      const ok = ttsAvailable();
+      status.textContent = !TTS.ready ? t('voiceLoading') : ok ? t('voiceOk', TTS.voice.name) : t('voiceNone');
+      status.className = 'text-xs font-semibold mb-2 ' + (ok ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400');
+
+      const sel = document.getElementById('voice-select');
+      const list = jaVoices();
+      sel.innerHTML = '';
+      if (list.length) {
+        list.forEach(v => {
+          const o = document.createElement('option');
+          o.value = v.voiceURI;
+          o.textContent = v.name + (v.localService ? '' : ' ☁️');
+          sel.appendChild(o);
+        });
+        if (TTS.voice) sel.value = TTS.voice.voiceURI;
+      } else {
+        const o = document.createElement('option');
+        o.textContent = t('voiceNoneOpt');
+        sel.appendChild(o);
+      }
+      sel.disabled = !list.length;
+
+      const testBtn = document.getElementById('test-voice-btn');
+      testBtn.disabled = !ok;
+      testBtn.classList.toggle('opacity-40', !ok);
+
+      const noVoice = TTS.ready && !ok;
+      const audioBtn = document.querySelector('.mode-btn[data-mode="audio-listen"]');
+      if (audioBtn) {
+        audioBtn.classList.toggle('opacity-50', noVoice);
+        audioBtn.title = noVoice ? t('audioDisabled') : '';
+      }
+      ['speak-btn', 'speak-word-btn'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('opacity-40', noVoice);
+      });
+
+      let off = false;
+      try { off = localStorage.getItem(BANNER_KEY) === '1'; } catch (e) { /* ignorar */ }
+      const banner = document.getElementById('voice-banner');
+      const show = noVoice && !off;
+      banner.classList.toggle('hidden', !show);
+      if (show) {
+        document.getElementById('voice-banner-title').textContent = t('bannerTitle');
+        document.getElementById('voice-banner-text').textContent = t('bannerText', platformHint());
+      }
+    }
+    function flashVoiceBanner() {
+      showToast(t('toastNoVoice'));
+      try { localStorage.removeItem(BANNER_KEY); } catch (e) { /* ignorar */ }
+      renderTtsUI();
+    }
+
+    /**
+     * CELEBRACIONES: toast + confeti
+     */
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden', 'toast-in');
+      void el.offsetWidth;
+      el.classList.add('toast-in');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('hidden'), 2400);
+    }
+    function confetti(n = 28) {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const layer = document.getElementById('fx-layer');
+      if (!layer) return;
+      const colors = ['#f43f5e', '#f59e0b', '#10b981', '#6366f1', '#06b6d4'];
+      for (let i = 0; i < n; i++) {
+        const s = document.createElement('span');
+        s.className = 'confetti';
+        s.style.left = (Math.random() * 100) + 'vw';
+        s.style.background = colors[i % colors.length];
+        s.style.animationDelay = (Math.random() * 0.25) + 's';
+        s.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px');
+        s.style.setProperty('--rot', (Math.random() * 720 - 360) + 'deg');
+        layer.appendChild(s);
+        setTimeout(() => s.remove(), 2000);
+      }
+    }
+    function celebrate(kind) {
+      if (kind === 'level') {
+        playFx('levelup');
+        confetti(42);
+        showToast(t('toastLevel', state.level));
+      } else {
+        confetti(18);
+        showToast(t('toastStreak', state.streak));
       }
     }
 
-    function speakJapanese(text) {
-      if (!('speechSynthesis' in window)) return;
+    /**
+     * PROGRESO PERSISTENTE (localStorage)
+     */
+    const SAVE_KEY = 'kanaQuestSave_v1';
+    const SAVE_FIELDS = ['optionLimit', 'gameMode', 'groupFilter', 'smartDistractors', 'blitzTimer', 'soundEnabled', 'darkMode', 'autoSpeak', 'ttsRate', 'voiceURI', 'xp', 'level', 'bestStreak'];
+    function saveState() {
       try {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = 'ja-JP';
-        utter.rate = 0.88;
-        window.speechSynthesis.speak(utter);
-      } catch (e) {
-        // Fallback silencioso
-      }
+        const data = {};
+        SAVE_FIELDS.forEach(k => { data[k] = state[k]; });
+        data.mastered = [...state.masteredKanas];
+        data.weak = [...state.weakKanas];
+        localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+      } catch (e) { /* ignorar */ }
+    }
+    function loadState() {
+      try {
+        const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+        if (!d) return;
+        SAVE_FIELDS.forEach(k => { if (d[k] !== undefined && d[k] !== null) state[k] = d[k]; });
+        if (![3, 4, 6].includes(state.optionLimit)) state.optionLimit = 4;
+        state.masteredKanas = new Set(d.mastered || []);
+        state.weakKanas = new Map(d.weak || []);
+      } catch (e) { /* ignorar */ }
+    }
+
+    function renderThemeBtn() {
+      document.getElementById('theme-icon').textContent = state.darkMode ? '☀️' : '🌙';
+      const l = document.getElementById('theme-label');
+      if (l) l.textContent = state.darkMode ? t('themeLight') : t('themeDark');
+    }
+
+    // Barra de progreso por silabario en la pantalla inicial
+    function renderSelectionProgress() {
+      const banks = {
+        hiragana: HIRAGANA_BANK,
+        katakana: KATAKANA_BANK,
+        kanji: KANJI_BANK,
+        both: [...HIRAGANA_BANK, ...KATAKANA_BANK, ...KANJI_BANK]
+      };
+      document.querySelectorAll('[data-select-script]').forEach(card => {
+        const bank = banks[card.dataset.selectScript];
+        if (!bank || !card.firstElementChild) return;
+        const done = bank.filter(i => state.masteredKanas.has(i.kana)).length;
+        const pct = Math.round((done / bank.length) * 100);
+        let el = card.querySelector('.card-progress');
+        if (!el) {
+          el = document.createElement('div');
+          el.className = 'card-progress mt-4';
+          card.firstElementChild.appendChild(el);
+        }
+        el.innerHTML = `<div class="flex justify-between text-[10px] font-bold text-slate-400 mb-1"><span>${t('mastered')}</span><span>${done}/${bank.length}</span></div><div class="h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"><div class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-500 transition-all duration-500" style="width:${pct}%"></div></div>`;
+      });
     }
 
     /**
@@ -4810,6 +5215,7 @@
     function buildQuestion() {
       stopQuestionTimer();
       state.lastOutcome = null;
+      saveState();
       const pool = getFilteredPool();
       const target = selectTargetWithSRS(pool);
 
@@ -4819,10 +5225,11 @@
 
       // Resolver modalidad
       if (state.gameMode === 'mixed') {
-        const modes = ['kana-to-romaji', 'word-fill', 'audio-listen'];
+        const modes = ttsAvailable() ? ['kana-to-romaji', 'word-fill', 'audio-listen'] : ['kana-to-romaji', 'word-fill'];
         state.currentModeResolved = pickRandom(modes);
       } else {
-        state.currentModeResolved = state.gameMode;
+        // Sin voz japonesa, Solo Audio cae a Kana → Sonido
+        state.currentModeResolved = (state.gameMode === 'audio-listen' && !ttsAvailable()) ? 'kana-to-romaji' : state.gameMode;
       }
 
       // Sortear ejemplo de palabra al azar
@@ -4846,6 +5253,17 @@
         if (distractorCandidates.length >= 9) break;
       }
 
+      // Evitar opciones que suenan o se leen igual (あ/ア, を/お, 日/火...)
+      const modeNow = state.currentModeResolved;
+      const keyOf = (d) => modeNow === 'audio-listen' ? soundKey(d) : modeNow === 'kana-to-romaji' ? dispRomaji(d) : d.kana;
+      const seenKeys = new Set([keyOf(target)]);
+      distractorCandidates = distractorCandidates.filter(d => {
+        const k = keyOf(d);
+        if (seenKeys.has(k)) return false;
+        seenKeys.add(k);
+        return true;
+      });
+
       // Extraer (optionLimit - 1) distractoras y barajar con la correcta
       const chosenDistractors = shuffleArray(distractorCandidates).slice(0, state.optionLimit - 1);
       const rawOptions = [
@@ -4856,11 +5274,15 @@
       state.currentOptions = shuffleArray(rawOptions);
       state.totalCandidates = distractorCandidates.length + 1;
       renderQuestion(state.totalCandidates);
+      const qCard = document.getElementById('question-card');
+      qCard.classList.remove('q-enter');
+      void qCard.offsetWidth;
+      qCard.classList.add('q-enter');
       startQuestionTimer();
 
       // Si es modo Solo Audio, reproducir automáticamente el sonido
       if (state.currentModeResolved === 'audio-listen') {
-        setTimeout(() => speakJapanese(target.kana), 220);
+        setTimeout(() => speakItem(target), 220);
       }
     }
 
@@ -4929,7 +5351,7 @@
         stimulusEl.innerHTML = item.kana;
         stimulusEl.className = 'kana-font text-6xl sm:text-8xl font-black text-slate-900 dark:text-white tracking-tight select-none animate-float';
       } else if (isAudioMode) {
-        stimulusEl.innerHTML = `<button type="button" onclick="speakJapanese('${item.kana}')" class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-br from-rose-500 to-indigo-600 text-white flex items-center justify-center shadow-lg animate-pulse-glow active:scale-95 transition text-3xl sm:text-4xl">🔊</button>`;
+        stimulusEl.innerHTML = `<button type="button" onclick="speakCurrent()" class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-br from-rose-500 to-indigo-600 text-white flex items-center justify-center shadow-lg animate-pulse-glow active:scale-95 transition text-3xl sm:text-4xl">🔊</button>`;
         stimulusEl.className = 'select-none';
       } else {
         stimulusEl.className = isKanjiItem
@@ -4969,7 +5391,10 @@
           <span class="opt-main ${mainTextClass}">${optLabel}</span>
         `;
 
-        btn.addEventListener('click', () => handleAnswer(idx));
+        btn.addEventListener('click', () => {
+          if (state.answered) speakItem(state.currentOptions[idx].item);
+          else handleAnswer(idx);
+        });
         grid.appendChild(btn);
       });
 
@@ -5064,6 +5489,9 @@
 
     function refreshDynamicTexts() {
       updateHud();
+      renderTtsUI();
+      renderThemeBtn();
+      renderSelectionProgress();
       document.getElementById('header-script-pill').textContent = `${scriptLabel(state.scriptType)} ▾`;
 
       const gameVisible = !document.getElementById('game-main-container').classList.contains('hidden');
@@ -5106,6 +5534,11 @@
       document.querySelectorAll('.limit-btn').forEach(b => paint(b, Number(b.dataset.limit) === state.optionLimit));
       document.querySelectorAll('.mode-btn').forEach(b => paint(b, b.dataset.mode === state.gameMode));
       document.getElementById('group-filter').value = state.groupFilter;
+      document.querySelectorAll('.rate-btn').forEach(b => paint(b, Math.abs(Number(b.dataset.rate) - state.ttsRate) < 0.01));
+      document.getElementById('smart-distractors-toggle').checked = state.smartDistractors;
+      document.getElementById('blitz-timer-toggle').checked = state.blitzTimer;
+      document.getElementById('auto-speak-toggle').checked = state.autoSpeak;
+      saveState();
     }
 
     function use5050Hint() {
@@ -5145,7 +5578,8 @@
       const buttons = document.querySelectorAll('#options-grid button');
 
       buttons.forEach((btn, idx) => {
-        btn.disabled = true;
+        btn.setAttribute('aria-disabled', 'true');
+        if (!btn.disabled) btn.title = t('tapToHear');
         const opt = state.currentOptions[idx];
 
         if (opt.isCorrect) {
@@ -5179,6 +5613,7 @@
         state.correctAnswered++;
         state.streak++;
         if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+        let leveledUp = false;
 
         // Reducir peso de fallo en SRS si acierta
         const prevWeak = state.weakKanas.get(state.currentItem.kana) || 0;
@@ -5196,10 +5631,13 @@
         state.xp += 25;
         if (state.xp >= 100) {
           state.level++;
+          leveledUp = true;
           state.xp -= 100;
           state.hintCharges = Math.min(3, state.hintCharges + 1); // Recargar comodín al subir nivel
         }
         state.masteredKanas.add(state.currentItem.kana);
+        if (leveledUp) setTimeout(() => celebrate('level'), 300);
+        else if (state.streak % 5 === 0) setTimeout(() => celebrate('streak'), 200);
 
         const streakBadge = document.getElementById('streak-badge');
         streakBadge.classList.add('scale-110');
@@ -5221,7 +5659,7 @@
       }
 
       renderExampleCard(true);
-      speakJapanese(state.currentExample.word);
+      if (state.autoSpeak) speakJapanese(state.currentExample.word);
 
       document.getElementById('post-answer-bar').classList.remove('hidden');
       renderResultTexts();
@@ -5231,6 +5669,7 @@
     }
 
     function updateHud() {
+      saveState();
       const activeBank = getActiveBank();
       const masteredInActive = activeBank.filter(item => state.masteredKanas.has(item.kana)).length;
       document.getElementById('streak-count').textContent = state.streak;
@@ -5255,6 +5694,7 @@
 
     function showGameOver() {
       stopQuestionTimer();
+      playFx('gong');
       document.getElementById('question-card').classList.add('hidden');
       const overCard = document.getElementById('gameover-card');
       overCard.classList.remove('hidden');
@@ -5324,7 +5764,7 @@
 
         cell.addEventListener('click', () => {
           playFx('click');
-          speakJapanese(item.kana);
+          speakItem(item);
           const inspector = document.getElementById('dex-inspector');
           const exHtml = item.examples
             .map(e => `<button type="button" onclick="speakJapanese('${e.word}')" class="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-rose-400 text-xs font-bold flex items-center gap-1.5 transition"><span class="kana-font text-rose-500 text-sm">${e.word}</span><span>(${e.romaji}) — ${tMeaning(e)}</span><span>🔈</span></button>`)
@@ -5371,15 +5811,19 @@
       document.getElementById('settings-panel').classList.add('hidden');
       document.getElementById('game-main-container').classList.add('hidden');
       document.getElementById('script-selection-screen').classList.remove('hidden');
+      renderSelectionProgress();
     }
 
     /**
      * INICIALIZACIÓN DE EVENTOS Y SOPORTE TÁCTIL
      */
     window.addEventListener('DOMContentLoaded', () => {
-      // Asegurar tema oscuro activo al inicio
+      // Restaurar progreso y preferencias guardadas
+      loadState();
+
+      // Tema y sonido según preferencias
       document.documentElement.classList.toggle('dark', state.darkMode);
-      document.getElementById('theme-icon').textContent = state.darkMode ? '☀️' : '🌙';
+      document.getElementById('sound-icon').textContent = state.soundEnabled ? '🔊' : '🔇';
 
       // Idioma (ES / EN)
       document.documentElement.lang = LANG;
@@ -5392,6 +5836,7 @@
         });
       });
       syncLangSwitchUI();
+      renderThemeBtn();
 
       // Botones de selección de silabario (Pantalla inicial y barra superior)
       document.querySelectorAll('[data-select-script]').forEach(btn => {
@@ -5469,8 +5914,8 @@
 
       // Pronunciar kana y palabra
       document.getElementById('speak-btn').addEventListener('click', () => {
-        const textToSpeak = state.answered ? state.currentExample.word : state.currentItem.kana;
-        speakJapanese(textToSpeak);
+        if (state.answered) speakJapanese(state.currentExample.word);
+        else speakItem(state.currentItem);
       });
       document.getElementById('speak-word-btn').addEventListener('click', () => {
         speakJapanese(state.currentExample.word);
@@ -5503,6 +5948,8 @@
       document.getElementById('toggle-sound-btn').addEventListener('click', () => {
         state.soundEnabled = !state.soundEnabled;
         document.getElementById('sound-icon').textContent = state.soundEnabled ? '🔊' : '🔇';
+        saveState();
+        playFx('click');
       });
 
       // Descargar archivo HTML autónomo
@@ -5526,7 +5973,8 @@
       document.getElementById('toggle-theme-btn').addEventListener('click', () => {
         state.darkMode = !state.darkMode;
         document.documentElement.classList.toggle('dark', state.darkMode);
-        document.getElementById('theme-icon').textContent = state.darkMode ? '☀️' : '🌙';
+        renderThemeBtn();
+        saveState();
       });
 
       // Modal Kana-Dex
@@ -5541,6 +5989,12 @@
 
       // Atajos de teclado (1-6 para opciones, Enter/Espacio para siguiente)
       window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          document.getElementById('dex-modal').classList.add('hidden');
+          document.getElementById('settings-panel').classList.add('hidden');
+          return;
+        }
+        if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement && document.activeElement.tagName)) return;
         if (!document.getElementById('dex-modal').classList.contains('hidden')) return;
         const num = parseInt(e.key, 10);
         if (num >= 1 && num <= state.optionLimit && !state.answered) {
@@ -5551,6 +6005,69 @@
         }
       });
 
+      // Voz: selector, velocidad, auto-pronunciar y prueba
+      document.getElementById('voice-select').addEventListener('change', (e) => {
+        state.voiceURI = e.target.value;
+        pickVoice();
+        renderTtsUI();
+        saveState();
+        speakJapanese('こんにちは');
+      });
+      document.querySelectorAll('.rate-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          state.ttsRate = Number(b.dataset.rate);
+          syncSettingsUI();
+          speakJapanese('ありがとう');
+        });
+      });
+      document.getElementById('auto-speak-toggle').addEventListener('change', (e) => {
+        state.autoSpeak = e.target.checked;
+        saveState();
+      });
+      document.getElementById('test-voice-btn').addEventListener('click', () => speakJapanese(t('voiceTest')));
+      document.getElementById('voice-banner-close').addEventListener('click', () => {
+        try { localStorage.setItem(BANNER_KEY, '1'); } catch (e) { /* ignorar */ }
+        renderTtsUI();
+      });
+
+      // Panel de ajustes: cerrar y borrar progreso
+      document.getElementById('close-settings-btn').addEventListener('click', () => {
+        playFx('click');
+        document.getElementById('settings-panel').classList.add('hidden');
+      });
+      document.getElementById('reset-progress-btn').addEventListener('click', () => {
+        if (!window.confirm(t('resetConfirm'))) return;
+        state.masteredKanas.clear();
+        state.weakKanas.clear();
+        state.xp = 0;
+        state.level = 1;
+        state.bestStreak = 0;
+        if (state.groupFilter === 'weak') state.groupFilter = 'all';
+        syncSettingsUI();
+        updateHud();
+        renderSelectionProgress();
+        showToast(t('resetDone'));
+      });
+
+      // Cerrar el Dex tocando fuera
+      document.getElementById('dex-modal').addEventListener('click', (e) => {
+        if (e.target.id === 'dex-modal') e.currentTarget.classList.add('hidden');
+      });
+
+      // Desbloquear audio y voz con el primer toque (requisito de iOS / Android)
+      window.addEventListener('pointerdown', () => {
+        getCtx();
+        if (TTS.supported) {
+          try {
+            const u = new SpeechSynthesisUtterance(' ');
+            u.volume = 0;
+            window.speechSynthesis.speak(u);
+          } catch (e) { /* ignorar */ }
+        }
+      }, { once: true });
+
+      loadVoices();
+      renderSelectionProgress();
       syncSettingsUI();
       updateHud();
     });
